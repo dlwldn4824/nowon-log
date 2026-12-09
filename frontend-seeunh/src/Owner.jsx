@@ -50,7 +50,7 @@ export default function Owner({ onLiveChange, onExit }) {
   const back = () => { setSheet(null); if (history.length) { setPage(history[history.length - 1]); setHistory(history.slice(0, -1)) } else setPage('home') }
   const tab = next => { setHistory([]); setPage(next); setSheet(null) }
 
-  const reqLabel = { pending: ['요청 중', 'pending'], accepted: ['예약금 대기', 'wait'], confirmed: ['확정', 'confirmed'], suggested: ['시간 제안', 'wait'], rejected: ['거절', 'rejected'] }[req]
+  const reqLabel = { pending: ['요청 중', 'pending'], accepted: ['확정', 'confirmed'], confirmed: ['확정', 'confirmed'], suggested: ['시간 제안', 'wait'], rejected: ['거절', 'rejected'] }[req]
   const today = [['12:30', '4명 · 혼밥 바 2 + 테이블', '확정', 'confirmed'], ['13:30', '2명 · 김치찌개 2 선주문', '출발 대기', 'wait'], [req === 'suggested' ? slot : '19:00', '25명 · 단체석', ...reqLabel]].filter(r => r[2] !== '거절')
 
   const Header = ({ title, right = '샘플 데이터' }) => <header className="top-header"><button className="round-btn" onClick={back} aria-label="뒤로 가기"><Icon n="back" s={20} sw={2.4} /></button><strong>{title}</strong>{right && <small>{right}</small>}</header>
@@ -73,7 +73,7 @@ export default function Owner({ onLiveChange, onExit }) {
         <h3>사업자 확인</h3>
         <p className="muted small">사업자 확인을 마치면 예약을 받을 수 있어요.</p>
         <div className="o-biz"><input value={biz} onChange={e => { setBiz(e.target.value); setVerified(false) }} inputMode="numeric" /><button onClick={() => setVerified(biz.replace(/[^0-9*]/g, '').length >= 10)}>확인</button></div>
-        {verified ? <span className="o-ok">✓ 확인 완료 · {STORES[store].name}</span> : <span className="o-no">사업자 등록번호 10자리를 입력해 주세요 (시연용)</span>}
+        {verified ? <span className="o-ok">확인 완료 · {STORES[store].name}</span> : <span className="o-no">사업자 등록번호 10자리를 입력해 주세요 (시연용)</span>}
         <div className="grow" />
         <button className="btn primary" disabled={!verified} onClick={() => tab('home')}>이 가게로 시작하기</button>
         <button className="text-btn center-t" onClick={onExit}>학생 앱으로 돌아가기</button>
@@ -84,7 +84,7 @@ export default function Owner({ onLiveChange, onExit }) {
     home: () => <>
       <StatusBar />
       <main className="scroll gray o-home">
-        <div className="o-top"><div><h1>{STORES[store].name}</h1><small>오늘 11월 13일 (목)</small></div><button className="o-voice-btn" onClick={() => { tab('status'); setSheet('voice') }}><Icon n="mic" s={16} sw={2.2} />말로 수정</button><button className="o-bell" onClick={() => go('alerts')} aria-label="알림"><Icon n="bell" s={22} /><i /></button></div>
+        <div className="o-top"><div><h1>{STORES[store].name}</h1><small>오늘 11월 13일 (목)</small></div><button className="o-bell" onClick={() => go('alerts')} aria-label="알림"><Icon n="bell" s={22} /><i /></button></div>
         <div className="o-label">영업 상태</div>
         <div className="o-chips">{['영업 중', '브레이크타임', '재료 소진', '오늘 휴무'].map(m => <button key={m} className={mode === m ? 'on' : ''} onClick={() => setMode(m)}>{mode === m && m === '영업 중' && <i />}{m}</button>)}</div>
         <div className="card o-row"><b>예약 받기</b><small>바쁠 땐 끄면 일시 중지돼요</small>{Switch({ on: accepting, set: setAccepting, label: '예약 받기' })}</div>
@@ -106,32 +106,31 @@ export default function Owner({ onLiveChange, onExit }) {
     request: () => <>
       <StatusBar />{Header({ title: '예약 요청' })}
       <main className="scroll o-req">
-        {req === 'pending' && <div className="o-timer"><Icon n="clock" s={18} sw={2.2} /><span><b>{fmt(left)} 안에 답해 주세요</b><small>답이 없으면 설정한 방식대로 처리돼요</small></span></div>}
+        {req === 'pending' && <div className="o-timer"><Icon n="clock" s={18} sw={2.2} /><span><b>{fmt(left)} 안에 답해 주세요</b><small>5분 안에 답이 없으면 자동으로 부재중 처리돼요</small></span></div>}
         {req === 'suggested' && <div className="o-timer y"><Icon n="clock" s={18} sw={2.2} /><span><b>{slot}으로 다른 시간을 제안했어요</b><small>학생이 수락하면 예약이 확정돼요</small></span></div>}
         {req === 'rejected' && <div className="o-timer r"><Icon n="x" s={18} sw={2.4} /><span><b>거절했어요 · {reason}</b><small>학생에게 근처 다른 가게가 추천됐어요</small></span></div>}
         {RequestRows()}
         <h3>요청사항</h3>
         <div className="o-quote">“알레르기 있는 인원 있어요 (갑각류 2명)”</div>
         <b className="o-budget">1인 예산 2만 원 · 예상 50만 원</b>
-        <p className="muted small">수락하면 학생회가 사장님 계좌로 예약금을 보내요 (최대 40%).</p>
+        <p className="muted small">이 번호의 노쇼 이력 없음 · 못 오면 2~3시간 전까지 취소 연락을 받아요.</p>
         <div className="grow" />
-        {req === 'pending' ? <><button className="btn primary" onClick={() => { setReq('accepted'); setPage('accepted') }}>수락</button><div className="two"><button className="btn outline" onClick={() => setSheet('suggest')}>다른 시간 제안</button><button className="btn outline" onClick={() => setSheet('reject')}>거절</button></div></>
+        {req === 'pending' ? <><button className="btn primary" onClick={() => { setReq('confirmed'); setPage('accepted') }}>수락</button><div className="two"><button className="btn outline" onClick={() => setSheet('suggest')}>다른 시간 제안</button><button className="btn outline" onClick={() => setSheet('reject')}>거절</button></div></>
           : <button className="btn outline" onClick={() => tab('home')}>홈으로</button>}
       </main>
     </>,
 
-    // O-02-D 수락 완료 · 예약금 확인
+    // O-02-D 수락 완료
     accepted: () => <>
       <StatusBar />{Header({ title: '예약 수락' })}
       <main className="scroll result">
         <div className="res-icon confirmed"><Icon n="check" s={38} sw={2.2} /></div>
-        <h1>{req === 'confirmed' ? '예약이 확정됐어요' : '예약을 수락했어요'}</h1>
-        <span className={'o-badge ' + (req === 'confirmed' ? 'confirmed' : 'wait')}>{req === 'confirmed' ? '예약 확정' : '예약금 대기'}</span>
-        <p className="muted center">{req === 'confirmed' ? <>입금을 확인했어요. 학생회에 확정 알림을 보냈어요.</> : <>학생회가 24시간 안에 사장님 계좌로 예약금을 보내요.<br />어디가게는 돈을 받아 두지 않아요.</>}</p>
-        <div className="summary">{[['예약', '11/13 (목) 19:00 · 25명'], ['예약금', '200,000원 (40%)'], ['받는 계좌', '국민 123-45-****** (사장님)'], ['입금 기한', '11/12 (수) 18:00까지']].map(([k, v]) => <div key={k}><span>{k}</span><b>{v}</b></div>)}</div>
-        {req !== 'confirmed' && <div className="notice o-n">입금 문자를 확인했다면 아래 버튼만 눌러 주세요.</div>}
+        <h1>예약이 확정됐어요</h1>
+        <span className="o-badge confirmed">예약 확정</span>
+        <p className="muted center">학생에게 확정 알림을 보냈어요.<br />못 오게 되면 2~3시간 전까지 취소 연락이 와요.</p>
+        <div className="summary">{[['예약', '11/13 (목) 19:00 · 25명'], ['좌석', '단체석'], ['연락처', '010-12**-**78'], ['노쇼 이력', '없음']].map(([k, v]) => <div key={k}><span>{k}</span><b>{v}</b></div>)}</div>
+        <div className="notice o-n">학생이 오지 않으면 [노쇼 기록]을 눌러 주세요. 같은 번호로 예약이 오면 알려 드려요.</div>
         <div className="grow" />
-        {req !== 'confirmed' && <button className="btn primary" onClick={() => { setReq('confirmed'); showToast('예약을 확정했어요') }}>입금 확인 · 예약 확정</button>}
         <button className="btn outline" onClick={() => tab('home')}>홈으로</button>
       </main>
     </>,
@@ -146,7 +145,7 @@ export default function Owner({ onLiveChange, onExit }) {
           <div className="card o-week"><b>11월 2주차</b><div>{[['월', 10, 1], ['화', 11, 0], ['수', 12, 1], ['목', 13, 1], ['금', 14, 1], ['토', 15, 0], ['일', 16, 0]].map(([d, n, dot]) => <button key={n} className={day === n ? 'on' : ''} onClick={() => setDay(n)}><small>{d}</small><b>{n}</b>{dot ? <i /> : null}</button>)}</div></div>
           {pendingN > 0 && <div className="o-new sm" role="button" tabIndex={0} onClick={() => go('request')}><div className="o-new-top"><Badge k="pending">{req === 'suggested' ? '시간 제안' : '요청 중'}</Badge>{req === 'pending' && <b className="plain">{fmt(left)} 남음</b>}</div><h2>목 {req === 'suggested' ? slot : '19:00'} · 25명 · 단체석</h2><p>한지원 · OO학과 학생회 · 개강총회</p></div>}
           <div className="o-label">확정된 예약</div>
-          {req === 'confirmed' && <div className="card o-res"><span><b>목 19:00</b><small>25명 · 단체석 · 개강총회</small></span><Badge k="confirmed">예약금 확인</Badge></div>}
+          {req === 'confirmed' && <div className="card o-res"><span><b>목 19:00</b><small>25명 · 단체석 · 개강총회</small></span><Badge k="confirmed">확정</Badge></div>}
           {confirmed.map(([t, d]) => <div className="card o-res" key={t}><span><b>{t}</b><small>{d}</small></span>{visited.includes(t) ? <Badge k="done">방문 완료됨</Badge> : <button className="btn soft sm" onClick={() => { setVisited(v => [...v, t]); showToast('학생에게 리뷰 요청을 보냈어요') }}>방문 완료</button>}</div>)}
           <p className="foot center-f">방문 완료 처리하면 학생에게 리뷰 요청이 가요.</p>
         </> : <>
@@ -165,7 +164,7 @@ export default function Owner({ onLiveChange, onExit }) {
       <main className="scroll gray o-status">
         <h1 className="o-title">지금 상태 바꾸기</h1>
         <p className="muted o-sub">바꾸면 학생 화면에 바로 반영돼요</p>
-        <button className="o-voice" onClick={() => setSheet('voice')}><span><Icon n="mic" s={20} sw={2.2} /></span><div><b>말로 바꾸기</b><small>“오늘 재료 다 떨어져서 3시에 문 닫아요”</small></div></button>
+        
         <div className="o-label">영업</div>
         {Seg({ items: ['영업 중', '브레이크타임', '오늘만 일찍 마감'], value: closeEarly ? '오늘만 일찍 마감' : mode === '브레이크타임' ? '브레이크타임' : '영업 중', set: v => { if (v === '오늘만 일찍 마감') { setCloseEarly(c => c || '15:00'); setMode('영업 중') } else { setCloseEarly(null); setMode(v) } } })}
         {closeEarly && <div className="card o-row"><b>오늘 마감 시간</b><span className="o-change"><s>21:00</s>→<em>{closeEarly}</em></span></div>}
@@ -184,7 +183,7 @@ export default function Owner({ onLiveChange, onExit }) {
       <main className="scroll gray o-my">
         <div className="o-store"><img src={img('jeongyuk')} alt="" /><div><h1>{STORES[store].name}</h1><small>정육식당 · 광운대역 도보 4분</small><span className="o-ok sm">사업자 확인 완료</span></div></div>
         <div className="o-label">기본 정보</div>
-        <div className="card o-info"><div><Icon n="pin" s={18} className="muted" /><span>노원구 광운로 일대 (샘플)</span><button onClick={() => showToast('정보 수정은 「말로 바꾸기」로도 할 수 있어요')}>수정 ›</button></div><div><Icon n="phone" s={17} className="muted" /><span>02-000-0000</span></div></div>
+        <div className="card o-info"><div><Icon n="pin" s={18} className="muted" /><span>노원구 광운로 일대 (샘플)</span><button onClick={() => showToast('가게 정보는 HeyYumi 데이터로 자동 갱신돼요')}>수정 ›</button></div><div><Icon n="phone" s={17} className="muted" /><span>02-000-0000</span></div></div>
         <div className="o-label">영업시간 · 휴무일</div>
         <div className="card o-hours"><b>{closeEarly ? `오늘만 12:00 – ${closeEarly}` : '매일 12:00 – 24:00'}</b><small>라스트오더 {lastOrder ? '19:30 (오늘만)' : '23:00'} · 휴무일 없음</small></div>
         <div className="o-label">메뉴판</div>
@@ -217,7 +216,7 @@ export default function Owner({ onLiveChange, onExit }) {
     alerts: () => <>
       <StatusBar />{Header({ title: '알림' })}
       <main className="scroll gray o-alerts">
-        {[['새 예약 요청', `25명 · 목 19:00 · 단체석 · ${fmt(left)} 안에 답해 주세요`, '방금', 'request', 'or'], ['예약금 입금 대기', '개강총회 예약금 200,000원 · 11/12 18:00까지', '10분 전', 'accepted', 'y'], ['선주문 출발', '2명 · 약 7분 후 도착 · 김치찌개 2 조리 시작', '12:21', 'manage', 'g'], ['새 리뷰', '“공강 1시간에 딱 맞게 먹고 왔어요”', '어제', 'reviews', 'gray']].map(([t, d, w, to, c]) => <button key={t} className="card o-alert" onClick={() => go(to)}><i className={c} /><span><b>{t}</b><small>{d}</small></span><em>{w}</em></button>)}
+        {[['새 예약 요청', `25명 · 목 19:00 · 단체석 · ${fmt(left)} 안에 답해 주세요`, '방금', 'request', 'or'], ['노쇼 이력 알림', '이 번호로 지난달 노쇼 1회 · 수락 전에 확인해 주세요', '10분 전', 'request', 'y'], ['선주문 출발', '2명 · 약 7분 후 도착 · 김치찌개 2 조리 시작', '12:21', 'manage', 'g'], ['새 리뷰', '“공강 1시간에 딱 맞게 먹고 왔어요”', '어제', 'reviews', 'gray']].map(([t, d, w, to, c]) => <button key={t} className="card o-alert" onClick={() => go(to)}><i className={c} /><span><b>{t}</b><small>{d}</small></span><em>{w}</em></button>)}
         <div className="o-talk"><span>TALK</span><div><b>카카오 알림톡도 함께 받아요</b><small>앱을 열지 않아도 예약 요청을 놓치지 않아요.<br />받는 번호 010-****-1234</small></div></div>
       </main>
     </>,

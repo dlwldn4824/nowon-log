@@ -192,11 +192,11 @@ export default function App() {
           <button className="round-btn white hero-back" onClick={back} aria-label="뒤로 가기"><Icon n="back" s={20} sw={2.4} /></button>
           <div className="hero-actions"><button className="round-btn white" onClick={() => share(`${place.name} · 어디가게`)} aria-label="공유"><Icon n="share" s={18} /></button><Heart id={place.id} className="round-btn white" /></div>
           <div className="hero-title"><span className="tag-or">{place.cat}</span><h1>{place.name}</h1><small><Icon n="pin" s={14} sw={2.4} />정문에서 도보 {place.walk}분 · 노원구 광운로 일대</small></div>
-          <em className="ai-note">AI 생성 샘플 이미지</em>
+          <em className="ai-note">사진: Wikimedia Commons</em>
         </div>
         <div className="detail-body">
           <div className="info-row"><Icon n="clock" s={18} className="muted" /><span>{place.hours}</span><em className={'pill ' + (place.status === '영업 중' ? 'confirmed' : 'rejected')}>{place.status}</em></div>
-          <div className="check-tags">{(place.checks || (place.group ? [`단체석 ${place.max}석`, '예약 가능', '회식 가능'] : ['혼밥 가능', '빠른 회전', '예약 가능'])).map(x => <span key={x}>✓ {x}</span>)}</div>
+          <div className="check-tags">{(place.checks || (place.group ? [`단체석 ${place.max}석`, '예약 가능', '회식 가능'] : ['혼밥 가능', '빠른 회전', '예약 가능'])).map(x => <span key={x}>{x}</span>)}</div>
           <div className="eta">
             <div className="eta-head"><b><Icon n="clock" s={16} sw={2.4} className="orange" />공강시간 계산</b><em className={'pill ' + (left >= 0 ? 'confirmed' : 'rejected')}>{left >= 0 ? `${left}분 여유` : `${-left}분 부족`}</em></div>
             <div className="eta-grid"><div><small>출발</small><b>12:00</b></div><div className="mid"><small>식사</small><b>약 {place.eat}분</b></div><div><small>복귀</small><b>{addMin('12:00', t)}</b></div></div>
@@ -265,7 +265,7 @@ export default function App() {
           <span className="handle" />
           <div className="ms-title"><h2>{sel.name}</h2>{[8, 9].includes(sel.id) && <em className="tag-y"><Icon n="heart" s={11} fill="currentColor" sw={0} />{sel.id === 9 ? '예약' : '갈 곳'}</em>}</div>
           <p className="muted">{sel.short} · 도보 {sel.walk}분 · {sel.price}</p>
-          <div className="ytags"><span>✓ {sel.status}</span><span>✓ 왕복 {sel.walk * 2}분</span><span>✓ {sel.group ? `최대 ${sel.max}명` : '혼밥 가능'}</span></div>
+          <div className="ytags"><span>{sel.status}</span><span>왕복 {sel.walk * 2}분</span><span>{sel.group ? `최대 ${sel.max}명` : '혼밥 가능'}</span></div>
           <div className="two"><button className="btn outline" onClick={() => go('detail', sel.id)}>가게 상세</button><button className="btn primary" onClick={() => go('guide', sel.id)}>길안내 시작</button></div>
         </div>
       </main>

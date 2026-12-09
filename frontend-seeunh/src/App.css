@@ -707,3 +707,27 @@ img { display: block; }
 .app-layer { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; }
 .app-layer[hidden] { display: none; }
 .o-top > h1 { flex: 1; }
+
+/* ── 정리: 주황 하나 + 흰색, 연한 색 배경·배지 없음 ── */
+:root { --y-bg: transparent; --y-fg: var(--mut2); --green: #1c211e; --green-bg: transparent; --red: var(--or); --red-bg: transparent; }
+.pill, .o-badge, .check-tags span, .ytags span, .tag-y, .pin em, .o-ok, .badge-soft { background: none !important; padding-left: 0 !important; padding-right: 0 !important; border-radius: 0; }
+.pill.pending, .o-badge.pending, .check-tags span, .o-badge.rejected { color: var(--or); }
+.pill.confirmed, .o-badge.confirmed, .o-badge.wait, .o-badge.done, .o-ok, .ytags span { color: var(--mut2); }
+.check-tags { gap: 12px; }
+.vote-chip, .btn.soft, .rv.write { background: #fff; color: var(--ink); border: 1px solid var(--line); }
+.vote-chip svg { color: var(--ink); }
+.notice, .notice.green-n, .return-box, .o-timer, .o-timer.y, .o-talk, .o-benefit, .profile { background: #fff; border: 1px solid var(--line); }
+.notice, .return-box { color: var(--ink); }
+.notice svg, .o-timer svg { color: var(--or); }
+.o-timer.y, .o-timer.y b { color: var(--ink); }
+.res-icon, .res-icon.confirmed { background: #fff; border: 1px solid var(--line); color: var(--or); }
+.cmp-head.first, .vote-pick.on, .building-grid button.on, .o-stores button.on, .week .today, .eta-grid .mid { background: #fff; }
+.menu-list em, .steps em, .cal-ico, .o-wave em, .c-plus { background: #fff; border: 1px solid var(--line); }
+.opts button.on, .toggle-chips button.on, .o-chips button.on, .map-filters button.on, .o-pill-seg button.on, .o-seg button.on { background: var(--or); border-color: var(--or); color: #fff; }
+.o-biz button { background: var(--or); }
+.o-chips button.on i { background: #fff; }
+.suggest button { border-color: var(--line); color: var(--ink); }
+.gdot, .o-alert > i.g { background: var(--or); }
+.vbar { background: #ffe9e0; }
+.top-header small { display: none; }
+.round-btn { background: transparent !important; }
