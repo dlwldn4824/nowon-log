@@ -1,4 +1,4 @@
-// 사장님 앱 — 피그마 「어디가게 앱」 O-00 ~ O-08 화면. 모든 값은 시연용 샘플입니다.
+// 사장님 앱 — 피그마 「어디가게 앱」 O-00 ~ O-08 화면. 가게 정보는 영축산 정육식당 실제 데이터, 예약 요청 내용은 시연용입니다.
 import { useEffect, useState } from 'react'
 import Icon from './Icon.jsx'
 import { byId } from './data.js'
@@ -184,7 +184,7 @@ export default function Owner({ onLiveChange, onExit }) {
       <main className="scroll gray o-my">
         <div className="o-store"><img src={img('jeongyuk')} alt="" /><div><h1>{STORES[store].name}</h1><small>정육식당 · 광운대역 도보 4분</small><span className="o-ok sm">사업자 확인 완료</span></div></div>
         <div className="o-label">기본 정보</div>
-        <div className="card o-info"><div><Icon n="pin" s={18} className="muted" /><span>노원구 광운로 일대</span><button onClick={() => showToast('가게 정보는 HeyYumi 데이터로 자동 갱신돼요')}>수정 ›</button></div><div><Icon n="phone" s={17} className="muted" /><span>02-000-0000</span></div></div>
+        <div className="card o-info"><div><Icon n="pin" s={18} className="muted" /><span>{byId(9).addr}</span><button onClick={() => showToast('가게 정보는 HeyYumi 데이터로 자동 갱신돼요')}>수정 ›</button></div><div><Icon n="phone" s={17} className="muted" /><span>02-000-0000</span></div></div>
         <div className="o-label">영업시간 · 휴무일</div>
         <div className="card o-hours"><b>{closeEarly ? `오늘만 12:00 – ${closeEarly}` : '매일 12:00 – 24:00'}</b><small>라스트오더 {lastOrder ? '19:30 (오늘만)' : '23:00'} · 휴무일 없음</small></div>
         <div className="o-label">메뉴판</div>

@@ -819,3 +819,67 @@ img { display: block; }
 .composer div { border-radius: 6px; border-color: var(--bd2); }
 .composer div button { border-radius: 6px; }
 .chat-card { border-radius: 8px; border-color: var(--bd); }
+/* AI 추천 다듬기 */
+.ctx-chip { margin: 4px 20px 6px; height: 28px; padding: 0 12px; border: 0 !important; border-radius: 14px !important; background: #f4f5f7; color: #5b6068; font-size: 12px; font-weight: 600; }
+.ctx-chip svg { width: 14px; height: 14px; }
+.chat-body { padding: 12px 20px 20px; gap: 18px; }
+.msg.bot { gap: 10px; }
+.bot-ava { width: 28px !important; height: 28px !important; flex: none; }
+.bot-ava svg { width: 14px; height: 14px; }
+.bubble { background: #f4f5f7; border: 0; border-radius: 4px 16px 16px 16px; padding: 11px 14px; font-size: 15px; line-height: 1.55; color: #1f2226; max-width: 82%; }
+.msg.user .bubble { background: var(--or); color: #fff; border-radius: 16px 4px 16px 16px; }
+.suggest { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding-left: 38px; margin-top: -6px; }
+.suggest button { height: auto !important; padding: 10px 14px; border: 1px solid #ebecef !important; border-radius: 12px !important; background: #fff; font-size: 14px; color: #2b2e33; text-align: left; box-shadow: 0 1px 2px #0000000a; }
+.suggest button:active { background: #f7f8fa; }
+.composer { padding: 10px 16px 8px; border-top: 1px solid #f1f2f4; background: #fff; }
+.composer div { height: 46px; border: 0 !important; border-radius: 23px !important; background: #f4f5f7; padding: 0 5px 0 18px !important; }
+.composer input { font-size: 15px; }
+.composer div button { width: 36px !important; height: 36px !important; border-radius: 50% !important; background: #d5d8dd !important; transition: background .15s; }
+.composer div.has button { background: var(--or) !important; }
+.mini-list > button { border-radius: 10px; }
+/* 마이 (배민 마이페이지 구조 참고) */
+.my2 { background: #fff; padding-bottom: 24px; }
+.my2-top { display: flex; align-items: center; justify-content: space-between; padding: 6px 20px 2px; }
+.my2-top h1 { font-size: 22px; font-weight: 800; margin: 0; }
+.my2-top button { color: #2b2e33; }
+.my2-prof { display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px 20px 18px; text-align: left; }
+.my2-prof .ava { width: 56px; height: 56px; border-radius: 50%; background: #fff1ec; color: var(--or); font-size: 20px; font-weight: 800; display: grid; place-items: center; }
+.my2-prof b { display: flex; align-items: center; gap: 2px; font-size: 18px; font-weight: 800; }
+.my2-prof em { display: inline-block; margin-top: 5px; font-style: normal; font-size: 11px; font-weight: 700; color: var(--or); background: #fff1ec; padding: 3px 8px; border-radius: 4px; }
+.my2-quick { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0 20px; border: 1px solid #eceef1; border-radius: 12px; }
+.my2-quick button { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 16px 0 14px; color: #2b2e33; }
+.my2-quick button + button { border-left: 1px solid #f1f2f4; }
+.my2-quick span { font-size: 13px; }
+.my2-quick b { font-size: 15px; font-weight: 800; color: var(--or); }
+.my2-band { display: flex; align-items: center; justify-content: space-between; width: calc(100% - 40px); margin: 12px 20px 0; padding: 14px 16px; background: #f6f7f9; border-radius: 12px; text-align: left; }
+.my2-band small { display: block; font-size: 12px; color: #80858d; }
+.my2-band b { font-size: 15px; }
+.my2-band em { font-style: normal; font-size: 13px; font-weight: 700; color: var(--or); }
+.my2-sec { margin-top: 20px; padding: 20px 20px 4px; border-top: 8px solid #f4f5f7; }
+.my2-h { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.my2-h h2 { font-size: 17px; font-weight: 800; margin: 0; }
+.my2-h button { font-size: 13px; color: #80858d; }
+.my2-res { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 0; text-align: left; }
+.my2-res + .my2-res { border-top: 1px solid #f1f2f4; }
+.my2-res > span:nth-child(2) { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.my2-res b { font-size: 15px; } .my2-res small { font-size: 12px; color: #80858d; }
+.my2-rev { padding: 12px 0; } .my2-rev + .my2-rev { border-top: 1px solid #f1f2f4; }
+.my2-rev div { display: flex; align-items: center; gap: 6px; } .my2-rev b { font-size: 14px; }
+.my2-rev small { margin-left: auto; font-size: 12px; color: #a3a8b0; } .my2-rev p { margin: 6px 0 0; font-size: 14px; color: #4d5159; }
+.my2-list { margin-top: 16px; border-top: 8px solid #f4f5f7; padding: 6px 20px; }
+.my2-list button { display: flex; align-items: center; gap: 14px; width: 100%; padding: 15px 0; font-size: 15px; color: #1f2226; text-align: left; }
+.my2-list button span { flex: 1; } .my2-list button > svg:first-child { color: #6b7078; }
+/* AI 챗봇: 봇은 말풍선 없이, 결과는 가로 카드, 빠른 답장은 입력창 위 */
+.msg.bot { flex-direction: column; align-items: flex-start; gap: 6px; }
+.bot-name { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: #2b2e33; }
+.msg.bot .bubble { background: none; padding: 0 0 0 34px; max-width: 100%; border-radius: 0; }
+.ai-cards { display: flex; gap: 10px; overflow-x: auto; margin: 12px -20px 0 0; padding-right: 20px; scrollbar-width: none; }
+.ai-cards button { flex: 0 0 140px; text-align: left; display: flex; flex-direction: column; gap: 2px; }
+.ai-cards img { width: 140px; height: 100px; object-fit: cover; border-radius: 10px; margin-bottom: 6px; }
+.ai-cards b { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ai-cards small { font-size: 12px; color: #80858d; } .ai-cards .on { color: #13a85b; font-weight: 700; } .ai-cards .off { color: #a3a8b0; font-weight: 700; }
+.ai-link { display: inline-flex; align-items: center; gap: 2px; margin-top: 12px; font-size: 13px; font-weight: 700; color: var(--or); }
+.quick-replies { flex: none; display: flex; gap: 8px; overflow-x: auto; padding: 10px 16px 0; background: #fff; scrollbar-width: none; border-top: 1px solid #f1f2f4; }
+.quick-replies button { flex: none; height: 32px; padding: 0 12px; border-radius: 16px; background: #fff; border: 1px solid #e3e5e9; font-size: 13px; color: #33363b; }
+.quick-replies + .composer { border-top: 0; }
+.chat-card { background: #fff; }
