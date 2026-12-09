@@ -32,7 +32,7 @@ export default function MapView({ pins = [], selected, onPick, route, center, zo
       const el = document.createElement('button')
       el.type = 'button'
       el.className = 'gl-pin' + (selected === pn.id ? ' sel' : '') + (pn.closed ? ' closed' : '')
-      el.innerHTML = `<i></i><span>${pn.label}</span>`
+      el.innerHTML = (selected === pn.id && pn.bubble ? `<em>${pn.bubble}</em>` : '') + `<i></i><span>${pn.label}</span>`
       el.onclick = e => { e.stopPropagation(); onPick?.(pn.id) }
       marks.current.push(new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat(pn.at).addTo(m))
     })
@@ -52,6 +52,6 @@ export default function MapView({ pins = [], selected, onPick, route, center, zo
     const apply = () => { if (m.getLayer('building-3d')) m.setLayoutProperty('building-3d', 'visibility', flat ? 'none' : 'visible'); m.easeTo({ pitch: flat ? 0 : pitch, bearing: flat ? 0 : bearing, duration: 500 }) }
     m.loaded() ? apply() : m.once('load', apply)
   }, [flat])
-  useEffect(() => { const p = pins.find(x => x.id === selected); if (p && map.current) map.current.easeTo({ center: [p.at[0], p.at[1] - 0.0012], duration: 600 }) }, [selected])
+  useEffect(() => { const p = pins.find(x => x.id === selected); if (p && map.current) { const m = map.current; const go = () => m.easeTo({ center: p.at, offset: [0, -190], duration: 600 }); m.loaded() ? go() : m.once('load', go) } }, [selected])
   return <div ref={box} className="gl-map" />
 }
