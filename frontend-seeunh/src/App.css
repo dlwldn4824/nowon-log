@@ -730,4 +730,17 @@ img { display: block; }
 .gdot, .o-alert > i.g { background: var(--or); }
 .vbar { background: #ffe9e0; }
 .top-header small { display: none; }
-.round-btn { background: transparent !important; }
+.round-btn:not(.white) { background: transparent !important; }
+
+/* ── 레퍼런스 구조: 브랜드색 헤더 + 둥근 흰 시트, 각진 버튼, 얇은 테두리 태그 ── */
+.statusbar:has(+ .top-header) { background: var(--or); }
+.top-header { background: var(--or); color: #fff; height: 58px; padding-bottom: 6px; }
+.top-header strong { color: #fff; font-size: 17px; }
+.top-header .round-btn, .top-header .round-btn svg { color: #fff; }
+.top-header + .scroll, .top-header + main { background: #fff; border-radius: 20px 20px 0 0; margin-top: -8px; position: relative; z-index: 1; padding-top: 6px; }
+.top-header + .scroll.gray { background: #fff; }
+.btn { border-radius: 10px; }
+.btn.sm { border-radius: 8px; }
+.opts button, .toggle-chips button, .o-chips button, .chips button, .suggest button, .map-filters button { border-radius: 8px; }
+.hash i { background: #fff !important; border: 1px solid var(--line); color: var(--mut2); }
+.badge-dark { background: rgba(28,33,30,.72); }
