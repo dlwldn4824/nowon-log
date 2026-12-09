@@ -180,7 +180,7 @@ export default function App() {
           {m.role === 'bot' && <div className="bot-name"><span className="bot-ava"><Icon n="spark" s={16} fill="currentColor" sw={1} /></span>어디가게 AI</div>}
           <div className="bubble">
             {m.text}
-            {m.list && <><div className="ai-cards">{m.list.map(id => { const p = byId(id); const on = ['영업 중', '곧 마감'].includes(p.status); return <button key={id} onClick={() => go('detail', id)}><img src={p.img} alt="" /><b>{p.name}</b><small className={on ? 'on' : 'off'}>{p.status}</small><small>{p.cat} · 도보 {p.walk}분</small></button> })}</div>{m.list.length > 1 && <button className="ai-link" onClick={() => go('compare')}>한눈에 비교하기<Icon n="right" s={14} sw={2.4} /></button>}</>}
+            {m.list && <><div className="bm-results">{m.list.map(id => { const p = byId(id); const on = ['영업 중', '곧 마감'].includes(p.status); return <button key={id} className="bm-item" onClick={() => go('detail', id)}><img src={p.img} alt="" /><span><em className={on ? 'ok' : 'off'}>{p.status}</em><b>{p.name}</b><small>{p.cat} · {p.menu[0]?.[0]} {p.menu[0]?.[1]}</small><small className="meta">도보 {p.walk}분 · 리뷰 {p.reviews}</small><i className="chips">{p.canRequest && <u>예약요청</u>}{p.group && <u>단체가능</u>}</i></span></button> })}</div>{m.list.length > 1 && <button className="ai-link" onClick={() => go('compare')}>한눈에 비교하기<Icon n="right" s={14} sw={2.4} /></button>}</>}
             {m.card && (() => { const p = byId(m.card); return <div className="chat-card"><small className="kick">{p.cat} · 리뷰 {p.reviews}</small><div className="cc-row"><Thumb p={p} size={52} /><span><b>{p.name} <em className={'pill ' + (['영업 중', '곧 마감'].includes(p.status) ? 'confirmed' : 'rejected')}>{p.status}</em></b><small>정문에서 도보 {p.walk}분</small></span></div><p>{p.menu.slice(0, 2).map(x => x.join(' ')).join(' · ')}</p><p className="muted">{p.hours}</p>{p.group ? <button className="btn primary sm" onClick={() => go('booking', p.id)}>예약 요청 보내기</button> : <button className="btn primary sm" onClick={() => go('guide', p.id)}>{p.name} 길안내 보기</button>}</div> })()}
             {m.action && <button className="btn primary sm" onClick={() => go('booking', m.action.id)}>{m.action.label}</button>}
           </div>
@@ -314,21 +314,22 @@ export default function App() {
     // ================= 12 마이페이지 =================
     my: () => { const week = reservations.filter(r => ['pending', 'confirmed'].includes(r.state)).slice(0, 2); return <>
       <StatusBar />
-      <main className="scroll my2">
-        <div className="my2-top"><h1>마이</h1><button aria-label="알림"><Icon n="bell" s={22} /></button></div>
-        <button className="my2-prof" onClick={() => go('visits')}><span className="ava">광</span><span><b>광운 학생 <Icon n="right" s={16} sw={2.4} /></b><em>광운대 재학생</em></span></button>
-        <div className="my2-quick">{[['cal', '예약 내역', reservations.filter(r => r.state !== 'done').length, 'reservations'], ['heart', '찜한 가게', liked.length, 'favorites'], ['star', '방문 기록', 12, 'visits']].map(([ic, l, n, to]) => <button key={l} onClick={() => go(to)}><Icon n={ic} s={24} /><span>{l}</span><b>{n}</b></button>)}</div>
-        <button className="my2-band" onClick={() => go('home')}><span><small>내 공강</small><b>{minutes}분 · {fromB} → {toB}</b></span><em>바꾸기</em></button>
-        <div className="my2-sec">
-          <div className="my2-h"><h2>다가오는 예약</h2><button onClick={() => go('reservations')}>전체보기</button></div>
-          {week.map(r => { const p = byId(r.placeId); return <button className="my2-res" key={r.id} onClick={() => { setCurrentRes(r.id); go('bookingStatus') }}><Thumb p={p} size={48} /><span><b>{p.name}</b><small>{r.short} {r.clock} · {r.people}명</small></span><Pill state={r.state} /></button> })}
-          {!week.length && <p className="muted">예정된 예약이 없어요</p>}
+      <main className="scroll bm">
+        <div className="bm-top"><h1>마이어디가게</h1><button aria-label="알림"><Icon n="bell" s={22} /></button></div>
+        <button className="bm-prof" onClick={() => go('visits')}><span><b>광운 학생</b><Icon n="right" s={18} sw={2.4} /></span><small>광운대학교 재학생</small></button>
+        <div className="bm-box">{[['예약', `${reservations.filter(r => r.state !== 'done').length}건`, 'reservations'], ['찜한 가게', `${liked.length}곳`, 'favorites'], ['방문', `${12}회`, 'visits']].map(([l, v, to]) => <button key={l} onClick={() => go(to)}><small>{l}</small><b>{v}</b></button>)}</div>
+        <div className="bm-icons">{[['cal', '예약내역', () => go('reservations')], ['heart', '찜한가게', () => go('favorites')], ['star', '리뷰관리', () => go('visits')], ['msg', '채팅기록', () => openChat()]].map(([ic, l, f]) => <button key={l} onClick={f}><Icon n={ic} s={26} sw={1.6} /><span>{l}</span></button>)}</div>
+        <button className="bm-banner" onClick={() => go('home')}><span><small>내 공강 설정</small><b>{minutes}분 · {fromB} → {toB}</b></span><Icon n="right" s={18} /></button>
+        <div className="bm-gap" />
+        <div className="bm-h"><h2>다가오는 예약</h2><button onClick={() => go('reservations')}>전체보기<Icon n="right" s={14} /></button></div>
+        {week.map(r => { const p = byId(r.placeId); return <button className="bm-item" key={r.id} onClick={() => { setCurrentRes(r.id); go('bookingStatus') }}><img src={p.img} alt="" /><span><em className={r.state === 'confirmed' ? 'ok' : ''}>{r.state === 'confirmed' ? '예약 확정' : '사장님 확인 대기'}</em><b>{p.name}</b><small>{r.short} {r.clock} · {r.people}명</small></span></button> })}
+        <div className="bm-gap" />
+        <div className="bm-list">
+          <h3>내 활동</h3>
+          {[['리뷰 관리', () => go('visits')], ['방문 기록', () => go('visits')], ['채팅 기록', () => openChat()]].map(([l, f]) => <button key={l} onClick={f}>{l}<Icon n="right" s={16} className="muted" /></button>)}
+          <h3>설정</h3>
+          {[['선호 음식·예산', () => go('visits')], ['알림 설정', () => go('visits')], ['사장님 앱으로 보기', () => switchApp('owner')]].map(([l, f]) => <button key={l} onClick={f}>{l}<Icon n="right" s={16} className="muted" /></button>)}
         </div>
-        <div className="my2-sec">
-          <div className="my2-h"><h2>내가 쓴 리뷰</h2><button>전체보기</button></div>
-          {[[byId(1), '11월 4일', '공강에 다녀오기 가까워요.'], [byId(3), '10월 29일', '점심 초밥 세트 괜찮아요.']].map(([pp, d, t]) => <div className="my2-rev" key={pp.id}><div><b>{pp.name}</b><span className="stars">{[0, 1, 2, 3, 4].map(k => <Icon key={k} n="star" s={12} fill="currentColor" sw={0} />)}</span><small>{d}</small></div><p>{t}</p></div>)}
-        </div>
-        <div className="my2-list">{[['msg', '채팅 기록', 'chat'], ['toggle', '선호 음식·예산 설정', 'visits'], ['bell', '알림 설정', 'visits'], ['home', '사장님 앱으로 보기', 'owner']].map(([ic, l, to]) => <button key={l} onClick={() => to === 'owner' ? switchApp('owner') : to === 'chat' ? openChat() : go(to)}><Icon n={ic} s={20} /><span>{l}</span><Icon n="right" s={16} className="muted" /></button>)}</div>
       </main>
       <TabBar />
     </> },

@@ -883,3 +883,43 @@ img { display: block; }
 .quick-replies button { flex: none; height: 32px; padding: 0 12px; border-radius: 16px; background: #fff; border: 1px solid #e3e5e9; font-size: 13px; color: #33363b; }
 .quick-replies + .composer { border-top: 0; }
 .chat-card { background: #fff; }
+/* 배민식 마이 / 리스트 */
+.bm { background: #fff; padding-bottom: 28px; color: #222; }
+.bm-top { display: flex; align-items: center; justify-content: space-between; height: 52px; padding: 0 16px 0 20px; }
+.bm-top h1 { font-size: 18px; font-weight: 800; margin: 0; }
+.bm-prof { display: block; width: 100%; text-align: left; padding: 12px 20px 16px; }
+.bm-prof span { display: flex; align-items: center; gap: 2px; }
+.bm-prof b { font-size: 22px; font-weight: 800; letter-spacing: -.3px; }
+.bm-prof small { display: block; margin-top: 4px; font-size: 13px; color: #8a8a8a; }
+.bm-box { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0 20px; background: #f6f6f6; border-radius: 10px; padding: 14px 0; }
+.bm-box button { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.bm-box button + button { border-left: 1px solid #e6e6e6; }
+.bm-box small { font-size: 12px; color: #8a8a8a; }
+.bm-box b { font-size: 16px; font-weight: 800; }
+.bm-icons { display: grid; grid-template-columns: repeat(4, 1fr); padding: 20px 8px 16px; }
+.bm-icons button { display: flex; flex-direction: column; align-items: center; gap: 8px; color: #333; }
+.bm-icons span { font-size: 12px; color: #444; }
+.bm-banner { display: flex; align-items: center; justify-content: space-between; width: calc(100% - 40px); margin: 0 20px; padding: 16px 18px; border-radius: 10px; background: #fff3ee; text-align: left; color: #222; }
+.bm-banner small { display: block; font-size: 12px; color: var(--or); font-weight: 700; margin-bottom: 3px; }
+.bm-banner b { font-size: 16px; font-weight: 800; }
+.bm-gap { height: 12px; background: #f5f5f5; margin: 22px 0 0; }
+.bm-h { display: flex; align-items: center; justify-content: space-between; padding: 22px 20px 6px; }
+.bm-h h2 { font-size: 18px; font-weight: 800; margin: 0; }
+.bm-h button { display: flex; align-items: center; font-size: 13px; color: #8a8a8a; }
+.bm-item { display: flex; gap: 14px; width: 100%; padding: 14px 20px; text-align: left; align-items: flex-start; }
+.bm-item + .bm-item { border-top: 1px solid #f0f0f0; }
+.bm-item img { width: 92px; height: 92px; flex: none; border-radius: 8px; object-fit: cover; }
+.bm-item > span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; padding-top: 2px; }
+.bm-item em { font-style: normal; font-size: 12px; font-weight: 700; color: #8a8a8a; }
+.bm-item em.ok { color: #12a25a; } .bm-item em.off { color: #9a9a9a; }
+.bm-item b { font-size: 16px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bm-item small { font-size: 13px; color: #6f6f6f; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bm-item .meta { color: #222; }
+.bm-item .chips { display: flex; gap: 4px; font-style: normal; margin-top: 3px; }
+.bm-item .chips u { text-decoration: none; font-size: 11px; color: #6f6f6f; border: 1px solid #e3e3e3; border-radius: 4px; padding: 1px 5px; }
+.bm-list { padding: 8px 20px 0; }
+.bm-list h3 { font-size: 13px; color: #8a8a8a; font-weight: 600; margin: 18px 0 2px; }
+.bm-list button { display: flex; align-items: center; justify-content: space-between; width: 100%; height: 52px; font-size: 16px; color: #222; }
+.bm-results { margin: 10px 0 0 -34px; width: calc(100% + 34px); border: 1px solid #eee; border-radius: 12px; overflow: hidden; background: #fff; }
+.bm-results .bm-item { padding: 12px; }
+.bm-results .bm-item img { width: 84px; height: 84px; }
