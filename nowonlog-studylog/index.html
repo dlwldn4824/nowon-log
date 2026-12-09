@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>노원로그 스터디 로그</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--or:#ff6a3d;--ink:#1d1d1f;--mut:#76716b;--line:#e6e2dd;--peach:#fff1ea;--soft:#faf8f6}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#2a2622;overflow:hidden}
+body{font-family:"Noto Sans KR",system-ui,sans-serif;color:var(--ink);letter-spacing:-.025em}
+#viewport{position:fixed;inset:0;overflow:hidden}
+#stage{width:1920px;height:1080px;position:absolute;left:50%;top:50%;transform-origin:center center}
+.slide{position:absolute;inset:0;background:#fff;overflow:hidden;opacity:0;pointer-events:none;transition:opacity .3s;
+ background-image:linear-gradient(#f3f1ee 1px,transparent 1px),linear-gradient(90deg,#f3f1ee 1px,transparent 1px);background-size:48px 48px}
+.slide.on{opacity:1;pointer-events:auto}
+.slide::after{content:"";position:absolute;left:0;right:0;bottom:0;height:320px;background:linear-gradient(rgba(255,255,255,0),var(--peach));pointer-events:none}
+.lab{position:absolute;left:120px;top:96px;font-size:22px;font-weight:700;color:var(--or)}
+.ttl{position:absolute;left:120px;top:128px;right:120px;font-size:50px;font-weight:800;line-height:1.2;letter-spacing:-.035em;white-space:nowrap}
+.ttl em{font-style:normal;color:var(--or)}
+.sub{position:absolute;left:120px;top:202px;right:120px;font-size:24px;color:var(--mut)}
+.foot{position:absolute;left:120px;bottom:50px;font-size:20px;color:#a39d96;z-index:2}
+.num{position:absolute;right:120px;bottom:50px;font-size:20px;color:#a39d96;z-index:2}
+.src{position:absolute;left:120px;bottom:92px;font-size:17px;color:#b2aca5;z-index:2}
+.body{position:absolute;left:120px;right:120px;top:300px;bottom:150px;display:grid;grid-template-columns:1fr 720px;gap:80px;z-index:1}
+.body.solo{grid-template-columns:1fr}
+ul.pts{list-style:none;padding:0}
+ul.pts li{font-size:28px;line-height:1.5;padding:10px 0 10px 26px;position:relative;border-bottom:1px solid #efebe7}
+ul.pts li:last-child{border-bottom:0}
+ul.pts li::before{content:"";position:absolute;left:2px;top:28px;width:8px;height:8px;border-radius:50%;background:var(--or)}
+mark{background:none;color:var(--or);font-weight:700}
+.dec{margin-top:34px;border-left:5px solid var(--or);padding:4px 0 4px 22px;font-size:30px;font-weight:700;line-height:1.45}
+.ph{display:grid;gap:14px;align-content:start}
+.ph figure{display:flex;flex-direction:column;gap:8px}
+.ph .fr{border-radius:8px;overflow:hidden;background:var(--soft);border:1px solid var(--line)}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph.one .fr{height:560px}
+.ph.two .fr{height:262px}
+.ph figcaption{font-size:19px;color:var(--mut)}
+.cover{background:var(--or)}
+.cover::after{display:none}
+.cover h1{position:absolute;left:120px;top:330px;font-size:112px;font-weight:800;color:#fff;letter-spacing:-.045em;line-height:1.08}
+.cover p{position:absolute;left:124px;top:600px;font-size:34px;color:#fff;font-weight:500}
+.cover .team{position:absolute;left:124px;bottom:110px;font-size:28px;color:#fff}
+.cover .team b{font-weight:800;margin-right:14px}
+.cover .hint{position:absolute;right:120px;bottom:110px;font-size:22px;color:rgba(255,255,255,.85)}
+.stats{position:absolute;left:120px;right:120px;top:290px;display:grid;grid-template-columns:repeat(4,1fr);z-index:1}
+.stats div{padding:0 36px;border-left:1px solid var(--line);text-align:center}
+.stats div:first-child{border-left:0}
+.stats span{display:block;font-size:22px;color:var(--mut);line-height:1.4;height:62px}
+.stats b{display:block;font-size:78px;font-weight:800;color:var(--or);line-height:1.15;letter-spacing:-.04em}
+.axis{position:absolute;left:150px;right:150px;top:600px;height:220px;z-index:1}
+.rail{position:absolute;left:0;right:0;top:96px;height:3px;background:var(--line)}
+.done{position:absolute;left:0;top:96px;height:3px;background:var(--or)}
+.mk{position:absolute;top:84px;transform:translateX(-50%);cursor:pointer;background:none;border:0;padding:0;font:inherit;color:var(--ink)}
+.mk i{display:block;width:27px;height:27px;border-radius:50%;background:#fff;border:3px solid var(--or)}
+.mk.regular i{border-color:var(--ink)}.mk.dev i{background:var(--ink);border-color:var(--ink)}.mk.advice i{background:var(--or)}.mk.event i{border-style:dashed}
+.mk span{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:20px;font-weight:700;top:40px}
+.mk.up span{top:-34px}
+.mo{position:absolute;top:150px;font-size:20px;color:var(--mut);transform:translateX(-50%)}
+.legend{position:absolute;left:120px;top:880px;display:flex;gap:34px;font-size:20px;color:var(--mut);z-index:2}
+.legend i{display:inline-block;width:16px;height:16px;border-radius:50%;border:3px solid var(--or);vertical-align:-2px;margin-right:8px}
+table.chg{position:absolute;left:120px;right:120px;top:290px;border-collapse:collapse;z-index:1;font-size:25px}
+table.chg th{font-size:20px;font-weight:500;color:var(--mut);text-align:left;padding:10px 18px;border-bottom:2px solid var(--ink)}
+table.chg th.hi{color:var(--or);background:var(--peach)}
+table.chg td{padding:15px 18px;border-bottom:1px solid var(--line)}
+table.chg td.n{color:var(--or);font-weight:700;width:70px}
+table.chg td.b{color:#9d978f}
+table.chg td.hi{font-weight:700;background:rgba(255,241,234,.7)}
+table.chg td.w{color:var(--mut);font-size:21px;white-space:nowrap}
+.team5{position:absolute;left:120px;right:120px;top:300px;display:grid;grid-template-columns:repeat(5,1fr);gap:20px;z-index:1}
+.team5 div{border:1px solid var(--line);border-radius:8px;background:#fff;padding:28px 26px;min-height:300px}
+.team5 div.lead{background:var(--peach);border-color:#ffc9b3}
+.team5 small{font-size:19px;color:var(--or);font-weight:700}
+.team5 b{font-size:34px;font-weight:800;display:block;margin:4px 0 16px}
+.team5 span{font-size:23px;color:#4c4844;line-height:1.65;display:block}
+.money{position:absolute;left:120px;top:300px;z-index:1}
+.money b{display:block;font-size:220px;font-weight:800;color:var(--or);letter-spacing:-.05em;line-height:1}
+.money p{font-size:32px;font-weight:700;margin-top:26px}
+.money small{display:block;font-size:24px;color:var(--mut);margin-top:10px}
+.mside{position:absolute;right:120px;top:300px;width:640px;z-index:1}
+.mside div{border-top:1px solid var(--line);padding:22px 0}
+.mside div:last-child{border-bottom:1px solid var(--line)}
+.mside s{display:block;text-decoration:none;font-size:20px;color:var(--mut)}
+.mside em{display:block;font-style:normal;font-size:28px;font-weight:700;margin-top:4px}
+.steps{position:absolute;left:120px;right:120px;top:300px;display:grid;grid-template-columns:repeat(3,1fr);gap:40px;z-index:1}
+.steps div{border-top:3px solid var(--or);padding-top:22px;position:relative}
+.steps div::before{content:"";position:absolute;left:0;top:-10px;width:16px;height:16px;border-radius:50%;background:var(--or)}
+.steps small{font-size:19px;color:var(--or);font-weight:700}
+.steps b{display:block;font-size:34px;font-weight:800;margin:4px 0 14px}
+.steps span{display:block;font-size:24px;color:#4c4844;line-height:1.7}
+.kpi{position:absolute;left:120px;right:120px;top:720px;display:grid;grid-template-columns:repeat(4,1fr);gap:28px;z-index:1}
+.kpi div{border-top:1px solid var(--line);padding-top:16px}
+.kpi small{font-size:20px;color:var(--or);font-weight:800}
+.kpi b{display:block;font-size:26px;margin:4px 0}
+.kpi span{font-size:19px;color:var(--mut)}
+.biz{position:absolute;left:120px;right:120px;top:300px;display:grid;grid-template-columns:repeat(3,1fr);gap:24px;z-index:1}
+.biz>div{border:1px solid var(--line);border-radius:8px;background:#fff;padding:28px 30px}
+.biz>div.hi{background:var(--peach);border-color:#ffc9b3}
+.biz h4{font-size:30px;font-weight:800;margin-bottom:6px}
+.biz h4 em{font-style:normal;color:var(--or)}
+.biz small{display:block;font-size:19px;color:var(--mut);margin-bottom:16px}
+.biz li{font-size:23px;line-height:1.55;padding:6px 0 6px 22px;position:relative;list-style:none}
+.biz li::before{content:"";position:absolute;left:2px;top:19px;width:7px;height:7px;border-radius:50%;background:var(--or)}
+.biz ul{padding:0}
+.stores{position:absolute;left:120px;right:120px;top:560px;border-collapse:collapse;z-index:1;font-size:23px;width:calc(100% - 240px)}
+.stores th{font-size:19px;font-weight:500;color:var(--mut);text-align:left;padding:8px 16px;border-bottom:2px solid var(--ink)}
+.stores td{padding:12px 16px;border-bottom:1px solid var(--line)}
+.stores td.ok{color:var(--or);font-weight:700}
+#ui{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;gap:12px;padding:10px 16px;background:rgba(20,18,16,.6);color:#fff;font:14px "Noto Sans KR",sans-serif;opacity:0;transition:opacity .3s}
+body:hover #ui,#ui:focus-within{opacity:1}
+#ui button{font:inherit;color:#fff;background:rgba(255,255,255,.14);border:0;border-radius:6px;padding:8px 14px;cursor:pointer;min-height:36px}
+#ui button[aria-pressed=true]{background:var(--or)}
+#bar{position:fixed;left:0;top:0;height:4px;background:var(--or);transition:width .35s;z-index:5}
+@media(prefers-reduced-motion:reduce){.slide{transition:none}}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div id="viewport"><div id="stage"></div></div>
+<div id="ui"><button id="prev" type="button">이전</button><button id="next" type="button">다음</button><span id="cnt"></span><span style="flex:1"></span><button id="auto" type="button" aria-pressed="false">자동 넘김</button><button id="fs" type="button">전체 화면</button></div>
+<script>
+{
+const K={regular:'정규 모임',extra:'추가 모임',advice:'전문가 자문',dev:'개발 · 배포',event:'학교 일정'};
+const E=[
+{d:'2026-09-23',date:'9.23',k:'event',lab:'00  Start',t:'학습공동체 <em>온라인 OT</em>',sub:'2026.09.23 (수) 11:00~12:00 · 온라인',li:['2026-2 학습공동체 프로그램 안내','광운탐구모임 활동 시작'],img:[['ot','OT 자료']]},
+{d:'2026-10-06',date:'1~3주',k:'regular',lab:'01  Topic',t:'팀 구성, <em>주제 선정</em>',sub:'9월 말~10월 중순 · 5명',li:['노원구 생활 문제 후보 논의','노원구 대학 수 서울 2위에서 출발','학교 앞 상권으로 주제 결정'],dec:'주제: 노원구 대학가 상권',img:[['deck_market','발표자료 · 시장 데이터']]},
+{d:'2026-10-20',date:'10.20',k:'regular',lab:'02  Research',t:'4주차 · <em>공공데이터</em> 분석',sub:'2026.10.20 (화) 17:00~20:00 · 집현전 · 5명 전원',li:['서울시 상권분석서비스로 광운대 남단·광운대역 상권 확인','남단 20대 유동인구 34.5%, 20대 매출 <mark>18.6%</mark> (2025년 2분기)','공릉역, 공릉동 국수거리, 회기역, 서울시립대 상권과 비교','원인 가설 5개: 소비 목적, 시간·이동, 정보, 방문 동기, 업종 불일치'],dec:'문제 재정의: 사람은 있으나 소비로 이어지지 않음',img:[['research','상권 분석 자료']],src:'출처: 서울시 상권분석서비스'},
+{d:'2026-10-25',date:'10.25',k:'extra',lab:'02  Research',t:'비대면 회의 · <em>문제정의 통합</em>',sub:'2026.10.25 (일) 21:30 · 비대면 회의',li:['5명 각자 기본 통계, 문제, HMW, 솔루션 작성 후 통합','이현진: 공강 시간과 이동 거리','홍세은: 정보 부족과 생활 동선','김보경: 역과 캠퍼스 사이 이면 골목','최서린: 소비 목적, 정보, 방문 동기'],dec:'핵심 축: 공강 시간, 가게 정보',img:[['deck_problem','발표자료 · 문제정의']]},
+{d:'2026-10-27',date:'10.27',k:'regular',lab:'02  Research',t:'5주차 · 문제 후보 <em>3개 비교</em>',sub:'2026.10.27 (화) 17:00~20:00 · 집현전 · 5명 전원',li:['후보 A 소비 목적 부족, B 지역 상권 정보 부족, C 방문 동기 부족','공공데이터로 확인 가능한 원인과 설문·인터뷰가 필요한 원인 구분','학생 설문 문항 정리'],dec:'데이터로 확인 못 한 원인은 가설로 유지',img:[['deck_persona1','페르소나 ① 혼자 공강'],['deck_persona2','페르소나 ② 학생회']]},
+{d:'2026-10-31',date:'10.31',k:'dev',lab:'03  Prototype',t:'첫 프로토타입 <em>골목픽</em>',sub:'2026.10.31 (금) · HeyYumi API 연동',li:['공강 시간, 인원, 예산 입력 시 가게 추천 채팅 웹앱','HeyYumi 데이터로 가게 검색, 상세 조회, 예약 요청 연결','정문 반경 500m 혼밥 식당 38곳, 단체 식당 51곳 확인'],img:[['golmok','골목픽 첫 화면']]},
+{d:'2026-11-09',date:'11.9',k:'extra',lab:'03  Prototype',t:'비대면 회의 · <em>발표자료와 화면</em>',sub:'2026.11.09 (월) 12:00~14:00 · 비대면 회의 · 피그마',li:['발표 흐름: 배경, 통계, 문제정의, 페르소나, 해결, 프로토타입, 기대효과','홈, AI 채팅, 비교, 상세, 지도, 예약, 마이페이지 화면 공동 작업'],img:[['discord','비대면 회의'],['figma','피그마 공동 작업']]},
+{d:'2026-11-10',date:'11.10',k:'advice',lab:'04  Advisory',t:'전문가 자문 ① <em>박규동 교수님</em>',sub:'2026.11.10 (화) 10:00~15:00 · 대면 · 5명 전원',li:['<mark>상인에게도 참여할 이유 필요</mark>','공강 안 식사는 대기·조리 시간도 변수','남단 상권 근거와 서비스 범위 일치 필요','학생·상인 편익으로 검증','상인 인터뷰, 매장 관찰 필요'],dec:'사장님 앱 설계 결정',img:[['prof','기획 발표'],['team1','교수님 피드백']]},
+{d:'2026-11-10',date:'',k:'advice',lab:'04  Advisory',t:'자문 후 <em>팀 회의</em>',sub:'2026.11.10 · 7주차 보고서 사진',li:['질의응답 내용 정리','음성 입력, 선주문, 비혼잡 시간 할인 아이디어 논의','구현 기능과 후속 과제 분리'],img:[['prof2','질의응답'],['team2','팀 작업']],nomark:true},
+{d:'2026-11-17',date:'11.17',k:'regular',lab:'05  Owner',t:'8주차 · <em>상인 관점</em> 추가',sub:'2026.11.17 (화) 16:00~20:00 · 도서관 로비 · 5명 전원',li:['상인 참여 이유 정리: 예약 플랫폼 이용 의사 64%, 맛집 정보 69% (사당·이수 상권 조사)','사장님 앱 최소 기능: 예약 수락·거절·시간 제안, 정보 수정, 혜택 시간','건물 단위 위치 선택, 단체 투표 기능 추가','\'광운대 남단\' 표현을 \'정문 앞 골목상권\'으로 변경'],dec:'학생 앱 + 사장님 앱 구조',img:[['hall','도서관 로비 회의']]},
+{d:'2026-11-24',date:'11.24',k:'dev',lab:'05  Owner',t:'건물 선택, <em>투표방</em> 구현',sub:'2026.11.24 (월) · GitHub',li:['지금 건물, 다음 수업 건물 기준 왕복 시간 계산','단체 모임 장소용 투표방','팀원 프론트엔드 코드 병합'],img:[['app1','건물 선택 홈 화면']]},
+{d:'2026-11-27',date:'11.27',k:'advice',lab:'06  Sponsor',t:'전문가 자문 ② <em>HeyYumi 유현 대표</em>',sub:'2026.11.27 (금) 12:36~ · 비대면 회의 · 5명 전원',li:['사장님은 예약금보다 <mark>2~3시간 전 취소 연락</mark> 선호','5분 미응답 시 자동 부재중, 거절 사유 그대로 전달','MCP보다 API 직접 연동이 효율적','학생은 주변 사람이 가는 곳을 따라감'],dec:'예약금 제외, 노쇼 이력 알림, API 직접 연동',img:[['meet','사장님 앱 발표'],['noshow','노쇼 정책 논의']]},
+{d:'2026-11-27',date:'',k:'advice',lab:'06  Sponsor',t:'HeyYumi <em>협력 제안</em> 발표자료',sub:'2026.11.27 · 유현 대표 자문 때 발표',li:['문제정의, 페르소나 2명','HeyYumi를 쓰는 이유, 아키텍처','학생 앱, 사장님 앱 화면과 예약 흐름','수익 구조, 노쇼 정책, 협업 구조','시범 운영 계획, 지표'],img:[['deck_all','발표자료 전체']],nomark:true},
+{money:1,d:'2026-11-27',nomark:true},
+{d:'2026-11-28',date:'11.27',k:'dev',lab:'06  Sponsor',t:'<em>어디가게</em> 리디자인, 배포',sub:'2026.11.27 (금) · Vercel 배포',li:['서비스 이름 골목픽에서 어디가게로 변경','학생 앱 전체 화면 피그마 디자인으로 재구현','사장님 앱 화면 추가','휴대폰에서 바로 열리는 주소로 배포'],img:[['apps','학생 앱, 사장님 앱']],nomark:true},
+{d:'2026-12-03',date:'12.1~3',k:'extra',lab:'07  Poster',t:'최종 <em>포스터</em> 제작',sub:'2026.12.01~12.03 · 팀 피드백 반영',li:['문제정의 \'광운대 앞 상권\' 기준으로 수정','점포 225곳으로 재집계','활동 기록이 보이도록 배치 수정','12.4 (금) 10:00 제출'],img:[['poster','최종 포스터 (90×120)']]},
+{d:'2026-12-10',date:'12.10',k:'dev',lab:'07  Poster',t:'데모 앱 <em>정리</em>',sub:'2026.12.10 (목)',li:['예약금, 말로 수정 화면 제외','노쇼 이력 알림, 5분 미응답 자동 부재중 반영','음식 사진 실제 사진으로 교체','지도 실제 지도로 교체'],img:[['app_home','어디가게 홈 화면']]},
+{d:'2026-12-11',date:'12.11',k:'event',lab:'08  Final',t:'<em>최종 발표</em>',sub:'2026.12.11 (금) 11:20~11:30 · 80주년기념관 2층',li:['1분 스피치, 질의응답','데모 앱 시연: eodigage.vercel.app'],img:[['deck_cover','발표자료 표지'],['deck_end','마지막 장']]}
+];
+const S=[];
+S.push(`<section class="slide cover"><h1>노원로그<br>스터디 로그</h1><p>광운탐구모임 활동 기록 · 2026.09.23 ~ 12.11</p><div class="team"><b>노원로그</b>이지우 · 이현진 · 홍세은 · 김보경 · 최서린</div><div class="hint">→ 키로 넘기기</div></section>`);
+const t0=new Date(2026,8,23),t1=new Date(2026,11,11),pos=d=>{const[y,m,dd]=d.split('-').map(Number);return(new Date(y,m-1,dd)-t0)/(t1-t0)*100};
+const marks=E.filter(e=>!e.nomark&&!e.money);
+const today=Math.max(0,Math.min(100,(new Date()-t0)/(t1-t0)*100));
+S.push(`<section class="slide"><div class="lab">Overview</div><div class="ttl">활동 <em>타임라인</em></div><div class="sub">2026년 2학기 학습공동체 · 광운탐구모임</div><div class="stats" style="grid-template-columns:repeat(3,1fr)"><div><span>활동 기간</span><b>12주</b></div><div><span>전문가 자문</span><b>2회</b></div><div><span>HeyYumi 크레딧 지원</span><b>125만 원</b></div></div><div class="axis"><div class="rail"></div><div class="done" style="width:${today}%"></div>${[['10월','2026-10-01'],['11월','2026-11-01'],['12월','2026-12-01']].map(m=>`<span class="mo" style="left:${pos(m[1])}%">${m[0]}</span>`).join('')}${marks.map((e,i)=>`<button class="mk ${e.k} ${i%2?'up':''}" data-go="${E.indexOf(e)+2}" style="left:${pos(e.d)}%" type="button"><i></i><span>${e.date}</span></button>`).join('')}</div><div class="legend"><span><i style="border-color:#1d1d1f"></i>정규 모임</span><span><i></i>추가 모임</span><span><i style="background:var(--or)"></i>전문가 자문</span><span><i style="background:#1d1d1f;border-color:#1d1d1f"></i>개발 · 배포</span><span><i style="border-style:dashed"></i>학교 일정</span></div></section>`);
+E.forEach(e=>{
+ if(e.money){S.push(`<section class="slide"><div class="lab">06  Sponsor</div><div class="ttl">HeyYumi <em>스폰서 확정</em></div><div class="sub">2026.11.27 전문가 자문 후 HeyYumi 측 지원 결정</div><div class="money"><b>125만 원</b><p>HeyYumi API 크레딧 지원</p><small>팀원 5명 × 1인 25만 원</small></div><div class="mside"><div><s>지원 내용</s><em>가게 데이터 API, 예약 연결</em></div><div><s>이후 계획</s><em>수업 이후에도 서비스 지속</em></div><div><s>사용료</s><em>크레딧 소진 후 협의</em></div></div></section>`);return}
+ const ph=e.img?`<div class="ph ${e.img.length>1?'two':'one'}">${e.img.map(p=>`<figure><div class="fr"><img src="img/${p[0]}.jpg" alt="${p[1]}"${['poster','apps','app1','app_home','deck_all','deck_market','deck_problem','deck_persona1','deck_persona2','deck_cover','deck_end','golmok','research','discord','figma','meet','noshow','ot'].includes(p[0])?' style="object-fit:contain;background:#f5f3f0"':''}></div><figcaption>${p[1]}</figcaption></figure>`).join('')}</div>`:'';
+ S.push(`<section class="slide"><div class="lab">${e.lab}</div><div class="ttl">${e.t}</div><div class="sub">${e.sub}</div><div class="body ${ph?'':'solo'}"><div><ul class="pts">${e.li.map(x=>`<li>${x}</li>`).join('')}</ul>${e.dec?`<div class="dec">${e.dec}</div>`:''}</div>${ph}</div>${e.src?`<div class="src">${e.src}</div>`:''}</section>`)});
+const SH=[['노원구 생활 문제 전반','학교 앞 상권, 공강 시간','1~3주차'],['노원구 상권 비활성화','사람은 있으나 소비로 안 이어짐','10.20 데이터 분석'],['정보 부족이 매출 차이의 원인','확인이 필요한 가설로 유지','11.10 교수님 자문'],['학생 편의만 설계','학생 앱 + 사장님 앱','11.10 자문, 11.17 회의'],['\'광운대 남단\' 데이터','정문 앞 골목상권으로 범위 정리','11.17 정규 모임'],['선결제, 계좌이체 예약금','예약금 없이 노쇼 이력 알림','11.27 HeyYumi 대표'],['MCP로 가게 정보 조회','API 직접 연동','11.27 HeyYumi 대표'],['골목픽','어디가게로 이름, 화면 변경','11.24~11.27']];
+S.push(`<section class="slide"><div class="lab">Retrospect</div><div class="ttl">활동 중 <em>변경 사항</em></div><div class="sub">처음 생각과 바뀐 내용, 계기</div><table class="chg"><tr><th></th><th>처음</th><th class="hi">변경</th><th>계기</th></tr>${SH.map((r,i)=>`<tr><td class="n">${String(i+1).padStart(2,'0')}</td><td class="b">${r[0]}</td><td class="hi">${r[1]}</td><td class="w">${r[2]}</td></tr>`).join('')}</table></section>`);
+S.push(`<section class="slide"><div class="lab">Team</div><div class="ttl">역할 <em>분담</em></div><div class="sub">노원로그 5명</div><div class="team5">${[['팀장','이지우','기획 총괄<br>앱 개발<br>보고서'],['','이현진','수익 구조<br>사장님 화면 조사'],['','홍세은','상권 자료 조사<br>기능 명세<br>앱 개발'],['','김보경','상권 통계<br>학생 의견 조사<br>프로토타입'],['','최서린','앱 기획<br>프로토타입<br>상인 입장 정리']].map(m=>`<div class="${m[0]?'lead':''}"><small>${m[0]||'팀원'}</small><b>${m[1]}</b><span>${m[2]}</span></div>`).join('')}</div></section>`);
+S.push(`<section class="slide"><div class="lab">09  Data</div><div class="ttl">정문 반경 500m <em>실제 가게 현황</em></div><div class="sub">HeyYumi API 조회 · 2026.12.10 기준 · 음식점</div><div class="stats" style="grid-template-columns:repeat(3,1fr);top:280px"><div><span>HeyYumi 검증 음식점</span><b>156곳</b></div><div><span>HeyYumi로 예약 요청 가능</span><b>115곳</b></div><div><span>데모 앱에 실제 정보로 반영</span><b>12곳</b></div></div><table class="stores"><tr><th>가게</th><th>종류</th><th>정문에서</th><th>대표 메뉴</th><th>예약 요청</th></tr>${[['영축산 정육식당','정육식당','약 390m','육우꽃등심 200g 22,000원'],['이층집','한식','204m','양마니 김치찌개 (소) 24,000원'],['푸른스시 광운대본점','초밥·롤','221m','오늘의초밥 11pcs 15,000원'],['하이레','돈가스','243m','로스카츠 12,500원'],['무명칼국수','칼국수·만두','440m','해물칼국수 9,000원']].map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td class="ok">가능</td></tr>`).join('')}</table><div class="src">출처: HeyYumi API nearby_places (광운대 정문 기준 반경 500m), 예약 요청 가능 = HeyYumi 예약 요청 채널 지원 매장</div></section>`);
+S.push(`<section class="slide"><div class="lab">10  Business</div><div class="ttl">사업화 <em>가능성</em></div><div class="sub">확인된 사실과 시범 운영으로 검증할 가설 구분</div><div class="biz"><div class="hi"><h4>HeyYumi <em>스폰서</em></h4><small>확인된 사실 · 11.27</small><ul><li>API 크레딧 125만 원 지원 확정</li><li>가게 데이터, 예약 연결은 HeyYumi 담당</li><li>크레딧 소진 후 사용료 협의</li></ul></div><div><h4>가게 <em>참여 기반</em></h4><small>확인된 사실 · 12.10 조회</small><ul><li>정문 500m 음식점 156곳 중 115곳 예약 요청 가능</li><li>가게별 별도 영업 없이 시작 가능</li><li>사장님 예약 플랫폼 이용 의사 64% (사당·이수 상권 조사)</li></ul></div><div><h4>검증할 <em>가설</em></h4><small>시범 운영에서 확인</small><ul><li>학생 공강 시간 예약 수요</li><li>사장님 수락률, 노쇼 감소 효과</li><li>비혼잡 시간 혜택으로 방문 분산</li><li>요금(안)과 지불 주체</li></ul></div></div><div class="src">자료: 11.27 HeyYumi 유현 대표 자문 보고서, HeyYumi API 조회, 8주차 보고서</div></section>`);
+S.push(`<section class="slide"><div class="lab">Next</div><div class="ttl">광운대 남단 상권 <em>시범 운영</em></div><div class="sub">HeyYumi 대표 미팅(11.27) 후 정한 계획(안)</div><div class="steps"><div><small>STEP 1</small><b>준비</b><span>사장님 인터뷰 2~3명<br>시범 참여 가게 선정<br>학생회 제휴 협의</span></div><div><small>STEP 2</small><b>시범 운영</b><span>무료 체험 기간 운영<br>공강 추천 · 예약 요청 실사용<br>개강총회 단체 예약 테스트</span></div><div><small>STEP 3</small><b>검증 · 결정</b><span>지표로 효과 확인<br>요금(안) 확정<br>사업자 등록</span></div></div><div class="kpi"><div><small>01</small><b>예약 요청 수</b><span>학생이 실제로 요청하는가</span></div><div><small>02</small><b>사장님 수락률</b><span>요청이 영업에 맞게 들어오는가</span></div><div><small>03</small><b>노쇼 · 취소율</b><span>노쇼 이력 알림 효과</span></div><div><small>04</small><b>혜택 시간 방문</b><span>한산한 시간대로 손님 분산</span></div></div><div class="src">데모 앱 eodigage.vercel.app · 자료: 주차 보고서, 전문가 자문 보고서, 팀 노션, GitHub</div></section>`);
+const st=document.getElementById('stage');
+st.innerHTML=S.map((h,i)=>h.replace('</section>',i?`<div class="foot">어디가게</div><div class="num">${i+1}</div></section>`:'</section>')).join('');
+const sl=[...st.querySelectorAll('.slide')];let cur=0;
+const show=n=>{cur=Math.max(0,Math.min(sl.length-1,n));sl.forEach((s,i)=>s.classList.toggle('on',i===cur));document.getElementById('cnt').textContent=`${cur+1} / ${sl.length}`;document.getElementById('bar').style.width=`${(cur+1)/sl.length*100}%`;try{history.replaceState(null,'','#'+(cur+1))}catch(e){}};
+const fit=()=>{const k=Math.min(innerWidth/1920,innerHeight/1080);st.style.transform=`translate(-50%,-50%) scale(${k})`};
+addEventListener('resize',fit);fit();
+addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();show(cur+1)}else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();show(cur-1)}else if(e.key==='Home')show(0);else if(e.key==='End')show(sl.length-1)});
+st.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){show(+g.dataset.go);return}show(cur+(e.clientX>innerWidth/2?1:-1))});
+document.getElementById('prev').onclick=()=>show(cur-1);document.getElementById('next').onclick=()=>show(cur+1);
+let timer=null;const au=document.getElementById('auto');au.onclick=()=>{if(timer){clearInterval(timer);timer=null;au.setAttribute('aria-pressed','false')}else{timer=setInterval(()=>show(cur+1<sl.length?cur+1:0),9000);au.setAttribute('aria-pressed','true')}};
+document.getElementById('fs').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.().catch(()=>{})};
+show((parseInt(location.hash.slice(1))||1)-1);
+}
+</script>
+</body>
+</html>
