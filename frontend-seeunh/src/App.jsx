@@ -4,7 +4,7 @@ import './App.css'
 import Icon from './Icon.jsx'
 import { StatusBar } from './ui.jsx'
 import Owner from './Owner.jsx'
-import { PLACES, byId, hoursOf, statusOf, BUILDINGS, gateOf, tripOf, SOLO_ORDER, SOLO_KEYWORDS, GROUP_KEYWORDS, ROUTES, INITIAL_RESERVATIONS, STATE_LABEL } from './data.js'
+import { PLACES, byId, hoursOf, statusOf, md, iso, BUILDINGS, gateOf, tripOf, SOLO_ORDER, SOLO_KEYWORDS, GROUP_KEYWORDS, ROUTES, INITIAL_RESERVATIONS, STATE_LABEL } from './data.js'
 
 const VOTE_LINK = 'https://eodigage.app/vote/kw1119' // 시연용 가짜 링크
 const NAV = [{ id: 'home', icon: 'nav', label: '홈' }, { id: 'map', icon: 'map', label: '지도' }, { id: 'chat', icon: 'spark', label: 'AI 추천' }, { id: 'my', icon: 'user', label: '마이' }]
@@ -30,7 +30,7 @@ export default function App() {
   const [message, setMessage] = useState('')
   const [reservations, setReservations] = useState(INITIAL_RESERVATIONS)
   const [currentRes, setCurrentRes] = useState('r1')
-  const [bookDate, setBookDate] = useState('2026-11-12')
+  const [bookDate, setBookDate] = useState(iso(2))
   const [bookTime, setBookTime] = useState('19:00')
   const [note, setNote] = useState('단체석으로 부탁드려요. 알레르기가 있는 인원이 있어요.')
   const [search, setSearch] = useState('')
@@ -76,6 +76,7 @@ export default function App() {
   const showToast = t => { setToast(t); setTimeout(() => setToast(''), 1800) }
 
   const go = (next, id) => { if (id != null) setSelectedId(id); setHistory(h => [...h, page]); setPage(next); window.scrollTo(0, 0) }
+  if (import.meta.env.DEV) window.__go = go
   const back = () => { if (history.length) { setPage(history[history.length - 1]); setHistory(history.slice(0, -1)) } else setPage('home'); window.scrollTo(0, 0) }
   const navigate = next => { setHistory([]); setPage(next); window.scrollTo(0, 0) }
   const toggleLike = id => setLiked(l => l.includes(id) ? l.filter(x => x !== id) : [...l, id])
@@ -120,12 +121,12 @@ export default function App() {
   const TabBar = () => <nav className="tabbar">{NAV.map(n => <button key={n.id} className={NAV_OF[page] === n.id ? 'on' : ''} onClick={() => n.id === 'chat' ? (setHistory([]), openChat()) : navigate(n.id)}><Icon n={n.icon} s={22} sw={1.8} /><span>{n.label}</span></button>)}</nav>
   const Heart = ({ id, size = 22, className = '' }) => <button className={'heart-btn ' + className + (liked.includes(id) ? ' on' : '')} onClick={e => { e.stopPropagation(); toggleLike(id) }} aria-label="찜하기"><Icon n="heart" s={size} fill={liked.includes(id) ? 'currentColor' : 'none'} /></button>
   const Thumb = ({ p, size = 76 }) => <img className="thumb" src={p.img} alt="" style={{ width: size, height: size }} />
-  const ListCard = ({ p, meta, price, onClick }) => <div role="button" tabIndex={0} className="list-card" onClick={onClick || (() => go('detail', p.id))}><Thumb p={p} /><span className="lc-body"><b>{p.name}</b><small>{meta || `${p.short} · 도보 ${p.walk}분`}</small><strong>{price || p.price}</strong></span><Heart id={p.id} /></div>
+  const ListCard = ({ p, meta, onClick }) => { const on = ['영업 중', '곧 마감'].includes(p.status); return <div role="button" tabIndex={0} className="bm-item lc2" onClick={onClick || (() => go('detail', p.id))}><img src={p.img} alt="" /><span><em className={on ? 'ok' : 'off'}>{p.status}</em><b>{p.name}</b><small>{p.cat} · {p.menu[0]?.[0]} {p.menu[0]?.[1]}</small><small className="meta">{meta || `도보 ${p.walk}분 · 리뷰 ${p.reviews}`}</small></span><Heart id={p.id} /></div> }
   const Pill = ({ state }) => <span className={'pill ' + state}>{STATE_LABEL[state]}</span>
 
   const PickCard = ({ p }) => <div role="button" tabIndex={0} className="pick-card" onClick={() => go('detail', p.id)}>
     <span className="pick-photo" style={{ backgroundImage: `url(${p.img})` }}><span className="badge-dark">{mode === 'solo' ? `총 ${trip(p)}분` : '단체 가능'}</span><Heart id={p.id} size={18} className="photo-heart" /></span>
-    <span className="pick-body"><small className="orange">{p.cat}</small><b>{p.name}</b><span className="hash">{p.tags.map(t => <i key={t}>{t}</i>)}</span><span className="pick-meta">도보 {p.walk}분 · <em>{p.price}</em></span></span>
+    <span className="pick-body"><small className="orange">{p.cat}</small><b>{p.name}</b><span className="chips2">{p.tags.slice(0, 3).map(t => <u key={t}>{t.replace('#', '').replace('예약요청', '예약 요청')}</u>)}</span><span className="pick-meta">도보 {p.walk}분 · <em>{p.price}</em></span></span>
   </div>
 
   const screens = {
@@ -160,12 +161,7 @@ export default function App() {
             <div className="hscroll">{(mode === 'solo' ? feasible : groups.slice(0, 3)).map(p => <PickCard key={p.id} p={p} />)}</div>
             {mode === 'solo' && !feasible.length && <p className="empty-note">{fromB} → {toB} 이동까지 생각하면 {minutes}분 안에 다녀올 곳이 없어요. 공강 시간을 늘려 보세요.</p>}
           </section>
-          <section className="sec">
-            <div className="kicker gray-k">{mode === 'solo' ? '지금 많이 찾는' : '단체 모임에서 많이 찾는'}</div>
-            <div className="sec-head"><h2>인기 키워드</h2></div>
-            <div className="chips">{(mode === 'solo' ? SOLO_KEYWORDS : GROUP_KEYWORDS).map(k => <button key={k} onClick={() => setSearch(k.replace('#', '').split(' ')[0])}>{k}</button>)}</div>
-          </section>
-          <section className="sec"><button className="curation" onClick={() => go('detail', 4)}><span><small>정문 앞 골목</small><b>선배들만 아는<br />오래된 단골집</b></span><img src={byId(4).img} alt="" /></button></section>
+          <section className="sec"><button className="bm-band" onClick={() => go('map')}><span><small>HeyYumi 실제 가게 데이터</small><b>정문 근처 {PLACES.filter(p => p.canRequest).length}곳, 앱에서 바로 예약 요청</b></span><Icon n="right" s={18} /></button></section>
         </>}
       </main>
       <TabBar />
@@ -193,18 +189,17 @@ export default function App() {
     </>,
 
     // ================= 03 추천 결과 비교 =================
-    compare: () => <>
+    compare: () => { const cmp = [...top3, ...SOLO_ORDER.map(byId)].filter((p, i, a) => a.indexOf(p) === i).slice(0, 3); return <>
       <StatusBar /><Header title="추천 결과 비교" />
       <main className="scroll gray compare">
-        <div className="cmp-grid"><span />{top3.map((p, i) => <div key={p.id} className={'cmp-head' + (i === 0 ? ' first' : '')}>{i === 0 && <em className="rank">1순위</em>}<Thumb p={p} size={62} /><b>{p.name}</b><Heart id={p.id} size={18} /></div>)}</div>
-        {[['대표 메뉴', p => p.price.replace('~', '').split('–')[0]], ['도보 거리', p => `${p.walk}분`], ['왕복 소요', p => `약 ${p.walk * 2}분`], ['영업 상태', p => <span className={p.status === '곧 마감' ? 'red' : 'green'}>{p.status}</span>], ['추천 이유', p => <small>{p.reason}</small>]].map(([label, f]) => <div className="cmp-grid row" key={label}><span>{label}</span>{top3.map(p => <b key={p.id}>{f(p)}</b>)}</div>)}
-        <div className="cmp-grid"><span />{top3.map(p => <button key={p.id} className="btn soft sm" onClick={() => go('detail', p.id)}>상세</button>)}</div>
+        <div className="cmp-grid"><span />{cmp.map(p => <button key={p.id} className="cmp-head" onClick={() => go('detail', p.id)}><img src={p.img} alt="" /><b>{p.name}</b></button>)}</div>
+        {[['영업 상태', p => <span className={['영업 중', '곧 마감'].includes(p.status) ? 'green' : 'muted'}>{p.status}</span>], ['대표 메뉴', p => <small>{p.menu[0]?.[0]}<br />{p.menu[0]?.[1]}</small>], ['도보', p => `${p.walk}분`], ['왕복', p => `약 ${p.walk * 2}분`], ['리뷰', p => p.reviews], ['예약', p => p.canRequest ? '요청 가능' : '전화']].map(([label, f]) => <div className="cmp-grid row" key={label}><span>{label}</span>{cmp.map(p => <b key={p.id}>{f(p)}</b>)}</div>)}
         
         <div className="grow" />
         <button className="btn outline" onClick={() => { setChat([greeting()]); go('chat') }}>조건 바꿔서 다시 추천받기</button>
-        <button className="btn primary" onClick={() => go('detail', top3[0].id)}>1순위 가게 상세 보기</button>
+        <button className="btn primary" onClick={() => go('detail', cmp[0].id)}>{cmp[0].name} 상세 보기</button>
       </main>
-    </>,
+    </> },
 
     // ================= 04 가게 상세 =================
     detail: () => { const t = trip(place); const left = minutes - t; return <>
@@ -218,16 +213,16 @@ export default function App() {
         </div>
         <div className="detail-body">
           <div className="info-row"><Icon n="clock" s={18} className="muted" /><span>{place.hours}</span><em className={'pill ' + (place.status === '영업 중' ? 'confirmed' : 'rejected')}>{place.status}</em></div>
-          <div className="check-tags">{(place.checks || (place.group ? ['단체 모임', '예약 요청 가능', `리뷰 ${place.reviews}`] : [place.status, `리뷰 ${place.reviews}`, place.canRequest ? '예약 요청 가능' : '전화 예약'])).map(x => <span key={x}>{x}</span>)}</div>
+          <div className="check-tags chips2">{[`리뷰 ${place.reviews}`, place.canRequest ? '예약 요청 가능' : '전화 예약', place.group ? '단체 가능' : '혼밥 가능'].map(x => <span key={x}>{x}</span>)}</div>
           <div className="eta">
             <div className="eta-head"><b><Icon n="clock" s={16} sw={2.4} className="orange" />공강시간 계산</b><em className={'pill ' + (left >= 0 ? 'confirmed' : 'rejected')}>{left >= 0 ? `${left}분 여유` : `${-left}분 부족`}</em></div>
             <div className="eta-grid"><div><small>출발</small><b>{`${new Date().getHours()}:${String(new Date().getMinutes()).padStart(2, '0')}`}</b></div><div className="mid"><small>식사</small><b>약 {place.eat}분</b></div><div><small>복귀</small><b>{addMin(`${new Date().getHours()}:${String(new Date().getMinutes()).padStart(2, '0')}`, t)}</b></div></div>
             <p>왕복 도보 {place.walk * 2}분 · {left >= 0 ? `지금 출발하면 다음 수업 ${left}분 전에 돌아와요` : `${fromB}→${toB} 이동까지 생각하면 공강 시간이 부족해요`}</p>
           </div>
-          <div className="kicker">ABOUT</div><h3>이런 곳이에요</h3><p className="desc">{place.desc}</p>
-          <div className="kicker">MENU</div><h3>대표 메뉴</h3>
+          <h3>이런 곳이에요</h3><p className="desc">{place.desc}</p>
+          <h3>대표 메뉴</h3>
           <div className="menu-list">{place.menu.map(([n, pr], i) => <div key={n}><em>{i + 1}</em><b>{n}</b><strong>{pr}</strong></div>)}</div>
-          <div className="kicker">LOCATION</div><h3>위치</h3>
+          <h3>위치</h3>
           <div className="d-map"><MapView key={place.id} pins={[{ id: place.id, at: posOf(place), label: place.name }]} center={[posOf(place)[0], posOf(place)[1] + 0.00025]} zoom={16.2} flat interactive={false} /></div>
           <p className="d-addr">{place.addr}{place.phone ? ` · ${place.phone}` : ''}</p>
           <div className="d-quick"><button onClick={() => go('guide', place.id)}><Icon n="walk" s={20} /><span>길안내</span></button><a href={`https://map.kakao.com/link/to/${encodeURIComponent(place.name)},${place.lat},${place.lng}`} target="_blank" rel="noreferrer"><Icon n="pin" s={20} /><span>카카오맵</span></a>{place.phone && <a href={`tel:${place.phone}`}><Icon n="phone" s={20} /><span>전화</span></a>}<button onClick={() => share(`${place.name} · ${place.addr}`)}><Icon n="share" s={20} /><span>공유</span></button></div>
@@ -266,7 +261,7 @@ export default function App() {
         <Pill state={st} />
         <p className="muted center">{st === 'confirmed' ? '음식점이 예약을 수락했어요.' : st === 'rejected' ? <>해당 시간엔 자리가 어렵다고 해요.<br />비슷한 조건의 다른 가게를 추천해드릴게요.</> : <>음식점에서 확인하고 있어요.<br />수락되면 알림으로 알려드릴게요.</>}</p>
         {st !== 'rejected' && <div className="summary">{[['음식점', p.name], ['날짜', res.date], ['시간', res.time], ['인원', `${res.people}명`]].map(([k, v]) => <div key={k}><span>{k}</span><b>{v}</b></div>)}</div>}
-        {st === 'pending' && <><p className="small-note">아직 예약이 확정된 것이 아니에요.</p></>}
+        {st === 'pending' && <p className="small-note center">사장님이 수락해야 예약이 확정돼요</p>}
         {st === 'confirmed' && <><div className="mini-map"><span className="road h" /><span className="road v" /><span className="road v2" /><em className="mm-label"><Icon n="pin" s={13} sw={2.4} />광운대학교</em><em className="mm-pin">1</em></div><p className="addr"><Icon n="pin" s={15} sw={2.2} className="orange" />{p.addr?.replace('서울특별시 ', '')} · 정문에서 도보 {p.walk}분</p></>}
         {st === 'rejected' && <><h3 className="left">이런 가게는 어때요?</h3><div className="stack">{[12, 10].map(id => { const q = byId(id); return <ListCard key={id} p={q} meta={`${q.short} · 도보 ${q.walk}분 · 단체 가능`} onClick={() => go('booking', id)} /> })}</div></>}
         <div className="grow" />
@@ -362,11 +357,11 @@ export default function App() {
 
     // ================= 15 방문 기록 · 설정 =================
     visits: () => <>
-      <StatusBar /><Header title="방문 기록 · 설정" right="" />
+      <StatusBar /><Header title="방문 기록" right="" />
       <main className="scroll gray settings">
-        <h3>이전 방문 음식점</h3>
-        {[[1, '11월 4일 (수) · 혼자', true], [3, '10월 29일 (목) · 혼자', true], [7, '10월 22일 (목) · 2명', false]].map(([id, d, done]) => <div className="visit" key={id}><span><b>{byId(id).name}</b><small>{d}</small></span><em className={done ? 'rv done' : 'rv write'}>{done ? '리뷰 완료' : '리뷰 쓰기'}</em><button onClick={() => go('detail', id)}>다시 가기 ›</button></div>)}
-        <h3>선호 음식 카테고리</h3>
+        <h3>최근 방문</h3>
+        {[[1, `${md(-6)} · 혼자`, true], [3, `${md(-11)} · 혼자`, true], [7, `${md(-18)} · 2명`, false]].map(([id, d, done]) => <div className="visit" key={id}><span><b>{byId(id).name}</b><small>{d}</small></span><em className={done ? 'rv done' : 'rv write'}>{done ? '리뷰 완료' : '리뷰 쓰기'}</em><button onClick={() => go('detail', id)}>다시 가기 ›</button></div>)}
+        <div className="set-gap" /><h3>추천 설정 · 선호 음식</h3>
         <div className="toggle-chips">{['한식', '일식', '카페', '중식', '양식', '분식'].map(c => <button key={c} className={prefs.cats.includes(c) ? 'on' : ''} onClick={() => setPrefs(p => ({ ...p, cats: p.cats.includes(c) ? p.cats.filter(x => x !== c) : [...p.cats, c] }))}>{c}</button>)}</div>
         <h3>기본 예산</h3>
         <div className="toggle-chips">{['1만 원 이하', '1~1.5만 원', '상관없음'].map(b => <button key={b} className={prefs.budget === b ? 'on' : ''} onClick={() => setPrefs(p => ({ ...p, budget: b }))}>{b}</button>)}</div>
@@ -418,7 +413,7 @@ export default function App() {
       <div className="sheet-handle" /><b>{sheetBody.title}</b><p className="sheet-sub">{sheetBody.sub}</p>
       {(sheet === 'from' || sheet === 'to') && <><div className="building-grid">{BUILDINGS.map(b => { const cur = sheet === 'from' ? fromB : toB; return <button key={b.name} className={cur === b.name ? 'on' : ''} onClick={() => { (sheet === 'from' ? setFromB : setToB)(b.name); setSheet(null) }}><b>{b.name}</b><small>정문까지 {b.gate}분</small></button> })}</div><p className="sheet-note">* 건물→정문 시간은 대략적인 추정이에요. 지금 {fromB}→정문 {gateOf(fromB)}분, 정문→{toB} {gateOf(toB)}분</p></>}
       {sheet === 'people' && <div className="building-grid">{[4, 8, 12, 16, 20, 25, 30, 40].map(n => <button key={n} className={people === n ? 'on' : ''} onClick={() => { setPeople(n); setSheet(null) }}><b>{n}명</b><small>단체석 {groups.length}곳</small></button>)}</div>}
-      {sheet === 'date' && <div className="building-grid">{['2026-11-12', '2026-11-13', '2026-11-16', '2026-11-17', '2026-11-18', '2026-11-19'].map(d => <button key={d} className={bookDate === d ? 'on' : ''} onClick={() => { setBookDate(d); setSheet(null) }}><b>{fmtDate(d)}</b><small>저녁 7시 기준</small></button>)}</div>}
+      {sheet === 'date' && <div className="building-grid">{[1, 2, 3, 4, 5, 6].map(iso).map(d => <button key={d} className={bookDate === d ? 'on' : ''} onClick={() => { setBookDate(d); setSheet(null) }}><b>{fmtDate(d)}</b><small>저녁 7시 기준</small></button>)}</div>}
     </div></div>}
     {toast && <div className="toast">{toast}</div>}
     </div>

@@ -44,11 +44,19 @@ export const ROUTES = {
   7: { m: 5, dist: '260m', arrive: '12:57', close: '22:00', back: '50분 머물고 나오면 13:55 복귀 · 수업 5분 전', steps: [['정문에서 나와 왼쪽으로', '40m'], ['광운로 따라 직진', '150m'], ['사거리에서 오른쪽', '70m']] },
 }
 
+
+// 날짜는 항상 오늘 기준으로 계산 (시연 날짜가 지나 보이지 않게)
+const W = '일월화수목금토'
+export const dayAt = n => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + n); return d }
+export const md = n => { const d = dayAt(n); return `${d.getMonth() + 1}월 ${d.getDate()}일 (${W[d.getDay()]})` }
+export const sh = n => { const d = dayAt(n); return `${d.getMonth() + 1}/${d.getDate()}(${W[d.getDay()]})` }
+export const dw = n => W[dayAt(n).getDay()]
+export const iso = n => { const d = dayAt(n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
 export const INITIAL_RESERVATIONS = [
-  { id: 'r1', placeId: 11, date: '11월 12일 (목)', short: '11/12(목)', time: '오후 7:00', clock: '19:00', people: 25, state: 'pending' },
-  { id: 'r2', placeId: 9, date: '11월 13일 (금)', short: '11/13(금)', time: '오후 7:00', clock: '19:00', people: 25, state: 'confirmed' },
-  { id: 'r3', placeId: 2, date: '11월 9일 (월)', short: '11/9(월)', time: '오후 12:30', clock: '12:30', people: 4, state: 'pending' },
-  { id: 'r4', placeId: 1, date: '11월 4일 (수)', short: '11/4(수)', time: '오후 1:10', clock: '13:10', people: 1, state: 'done' },
+  { id: 'r1', placeId: 11, date: md(2), short: sh(2), time: '오후 7:00', clock: '19:00', people: 25, state: 'pending' },
+  { id: 'r2', placeId: 9, date: md(4), short: sh(4), time: '오후 7:00', clock: '19:00', people: 25, state: 'confirmed' },
+  { id: 'r3', placeId: 2, date: md(1), short: sh(1), time: '오후 12:30', clock: '12:30', people: 4, state: 'pending' },
+  { id: 'r4', placeId: 1, date: md(-6), short: sh(-6), time: '오후 1:10', clock: '13:10', people: 1, state: 'done' },
 ]
 
 export const STATE_LABEL = { pending: '확인 대기', confirmed: '예약 확정', rejected: '예약 거절', done: '이용 완료' }
