@@ -4,7 +4,7 @@ import 'maplibre-gl/dist/maplibre-gl.css'
 
 // 광운대 정문 (광운로 쪽)
 export const GATE = [127.0597, 37.6185]
-// 샘플 가게 위치: 정문 기준 방향(도)과 도보 시간으로 배치
+// 좌표가 없는 가게만 정문 기준 방향과 도보 시간으로 대략 배치
 const BEARING = { 1: 200, 2: 160, 3: 230, 4: 185, 5: 250, 6: 140, 7: 120, 8: 215, 9: 170, 10: 100, 11: 260, 12: 150 }
 export const posOf = p => {
   if (p.lat) return [p.lng, p.lat]
@@ -26,13 +26,13 @@ export default function MapView({ pins = [], selected, onPick, route, center, zo
   useEffect(() => {
     const m = map.current; if (!m) return
     marks.current.forEach(k => k.remove()); marks.current = []
-    const g = document.createElement('div'); g.className = 'gl-gate'; g.textContent = '광운대 정문'
+    const g = document.createElement('div'); g.className = 'gl-gate'; g.innerHTML = '<b>정문</b>'
     marks.current.push(new maplibregl.Marker({ element: g, anchor: 'bottom' }).setLngLat(GATE).addTo(m))
     pins.forEach(pn => {
       const el = document.createElement('button')
       el.type = 'button'
       el.className = 'gl-pin' + (selected === pn.id ? ' sel' : '') + (pn.closed ? ' closed' : '')
-      el.textContent = pn.label
+      el.innerHTML = `<i></i><span>${pn.label}</span>`
       el.onclick = e => { e.stopPropagation(); onPick?.(pn.id) }
       marks.current.push(new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat(pn.at).addTo(m))
     })
@@ -52,6 +52,6 @@ export default function MapView({ pins = [], selected, onPick, route, center, zo
     const apply = () => { if (m.getLayer('building-3d')) m.setLayoutProperty('building-3d', 'visibility', flat ? 'none' : 'visible'); m.easeTo({ pitch: flat ? 0 : pitch, bearing: flat ? 0 : bearing, duration: 500 }) }
     m.loaded() ? apply() : m.once('load', apply)
   }, [flat])
-  useEffect(() => { const p = pins.find(x => x.id === selected); if (p && map.current) map.current.easeTo({ center: [p.at[0], p.at[1] - 0.0006], duration: 600 }) }, [selected])
+  useEffect(() => { const p = pins.find(x => x.id === selected); if (p && map.current) map.current.easeTo({ center: [p.at[0], p.at[1] - 0.0012], duration: 600 }) }, [selected])
   return <div ref={box} className="gl-map" />
 }

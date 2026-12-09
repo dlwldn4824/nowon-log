@@ -923,3 +923,37 @@ img { display: block; }
 .bm-results { margin: 10px 0 0 -34px; width: calc(100% + 34px); border: 1px solid #eee; border-radius: 12px; overflow: hidden; background: #fff; }
 .bm-results .bm-item { padding: 12px; }
 .bm-results .bm-item img { width: 84px; height: 84px; }
+/* 지도 (배민식) */
+.map-search { margin: 6px 16px 0 !important; height: 46px; border-radius: 23px !important; box-shadow: 0 2px 10px #0000001f !important; padding: 0 5px 0 18px !important; }
+.map-search input { font-size: 15px; }
+.map-search button { width: 36px !important; height: 36px !important; border-radius: 50% !important; background: none !important; color: #222 !important; }
+.map-filters { margin: 10px 0 0; padding: 0 16px; gap: 6px; }
+.map-filters button { height: 34px !important; padding: 0 14px !important; border-radius: 17px !important; background: #fff !important; border: 0 !important; box-shadow: 0 1px 6px #00000024 !important; font-size: 13px !important; font-weight: 600; color: #333 !important; }
+.map-filters button.on { background: #222 !important; color: #fff !important; }
+.map-dim { top: auto !important; bottom: 268px; right: 16px; width: 42px !important; height: 42px !important; border-radius: 50% !important; border: 0 !important; box-shadow: 0 2px 8px #00000026 !important; font-size: 12px !important; }
+.gl-gate { background: #222; color: #fff; font-size: 11px; padding: 5px 8px; border-radius: 12px; box-shadow: 0 2px 6px #0003; }
+.gl-pin { display: flex; align-items: center; gap: 5px; padding: 6px 10px 6px 6px !important; border-radius: 16px !important; border: 0 !important; background: #fff !important; color: #222 !important; box-shadow: 0 2px 8px #00000030 !important; font-size: 12px !important; font-weight: 700; }
+.gl-pin i { width: 16px; height: 16px; border-radius: 50%; background: var(--or); box-shadow: inset 0 0 0 4px #ffd9cb; }
+.gl-pin::after { display: none; }
+.gl-pin.closed i { background: #b5b8bd; box-shadow: inset 0 0 0 4px #e9eaec; }
+.gl-pin.closed { color: #8a8d92 !important; }
+.gl-pin.sel { background: var(--or) !important; color: #fff !important; padding: 8px 12px 8px 8px !important; font-size: 13px !important; transform: translateY(-2px); }
+.gl-pin.sel i { background: #fff; box-shadow: inset 0 0 0 4px #ffb79c; }
+.map-sheet { display: none; }
+.map-card { position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 4; background: #fff; border-radius: 16px; box-shadow: 0 4px 20px #00000026; padding: 2px 14px 14px; touch-action: none; }
+.map-card .handle-hit { padding: 6px 0 4px; }
+.mc-body { display: flex; gap: 12px; width: 100%; text-align: left; }
+.mc-body img { width: 84px; height: 84px; border-radius: 8px; object-fit: cover; flex: none; }
+.mc-body > span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.mc-body em { font-style: normal; font-size: 12px; font-weight: 700; } .mc-body em.ok { color: #12a25a; } .mc-body em.off { color: #9a9a9a; }
+.mc-body b { font-size: 16px; font-weight: 800; color: #222; }
+.mc-body small { font-size: 13px; color: #6f6f6f; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .mc-body .meta { color: #222; }
+.mc-body .chips { display: flex; gap: 4px; font-style: normal; margin-top: 3px; }
+.mc-body .chips u { text-decoration: none; font-size: 11px; color: #6f6f6f; border: 1px solid #e3e3e3; border-radius: 4px; padding: 1px 5px; }
+.mc-actions { display: flex; gap: 8px; margin-top: 12px; }
+.mc-actions .sq { flex: 0 0 48px; height: 48px; border-radius: 10px; border: 1px solid #e3e3e3; background: #fff; display: grid; place-items: center; position: static; box-shadow: none; color: #444; }
+.mc-go { flex: 1; height: 48px; border-radius: 10px; background: var(--or); color: #fff; font-size: 16px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 6px; }
+/* 버튼 공통 배민식: 꽉 찬 주황, 둥근 10px, 굵게 */
+.btn { border-radius: 10px !important; font-weight: 800 !important; }
+.btn.outline { border-color: #e3e3e3 !important; color: #222 !important; background: #fff !important; }
+.fixed-actions.mz .sq { border-radius: 10px; border-color: #e3e3e3; }

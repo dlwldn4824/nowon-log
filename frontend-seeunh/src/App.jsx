@@ -277,19 +277,17 @@ export default function App() {
     </> },
 
     // ================= 06 지도 =================
-    map: () => { const sel = live(byId(mapSel)); const pins = [8, 9, 7, 4, 5, 2, 6, 1].map(id => { const p = byId(id); return { id, at: posOf(p), label: p.name } }); return <>
+    map: () => { const sel = live(byId(mapSel)); const fit = p => mapFilter === '지금 영업 중' ? ['영업 중', '곧 마감'].includes(p.status) : mapFilter === '카페' ? p.cat.includes('카페') || p.id === 7 : mapFilter === '술' ? [9, 11, 12].includes(p.id) : mapFilter === '밥' ? p.id !== 7 : true; const pins = PLACES.filter(fit).map(p => ({ id: p.id, at: posOf(p), label: p.name, closed: !['영업 중', '곧 마감'].includes(p.status) })); return <>
       <main className="map-screen">
         <MapView pins={pins} selected={mapSel} onPick={setMapSel} center={[127.0612, 37.6158]} zoom={15.9} flat={mapFlat} />
         <button className="map-dim" onClick={() => setMapFlat(f => !f)} aria-label="2D 3D 전환">{mapFlat ? '3D' : '2D'}</button>
         <StatusBar />
         <div className="map-search"><input placeholder="이 근처에서 찾기" onFocus={e => e.target.blur()} onClick={openChat} readOnly /><button onClick={openChat} aria-label="찾기"><Icon n="search" s={18} sw={2.4} /></button></div>
         <div className="map-filters">{['지금 영업 중', '밥', '카페', '술'].map(f => <button key={f} className={mapFilter === f ? 'on' : ''} onClick={() => setMapFilter(f)}>{f}</button>)}</div>
-        <div className="map-sheet" {...sheetDrag(sel.id)}>
+        <div className="map-card" {...sheetDrag(sel.id)}>
           <button className="handle-hit" onClick={() => go('detail', sel.id)} aria-label="가게 상세 열기"><span className="handle" /></button>
-          <div className="ms-title"><h2>{sel.name}</h2></div>
-          <p className="muted">{sel.short} · 도보 {sel.walk}분 · {sel.price}</p>
-          <div className="ytags"><span>{sel.status}</span><span>왕복 {sel.walk * 2}분</span><span>{sel.group ? '단체 가능' : '혼밥 가능'}</span></div>
-          <div className="two"><button className="btn outline" onClick={() => go('detail', sel.id)}>가게 상세</button><button className="btn primary" onClick={() => go('guide', sel.id)}>길안내 시작</button></div>
+          <button className="mc-body" onClick={() => go('detail', sel.id)}><img src={sel.img} alt="" /><span><em className={['영업 중', '곧 마감'].includes(sel.status) ? 'ok' : 'off'}>{sel.status}</em><b>{sel.name}</b><small>{sel.cat} · {sel.menu[0]?.[0]} {sel.menu[0]?.[1]}</small><small className="meta">도보 {sel.walk}분 · 리뷰 {sel.reviews}</small><i className="chips">{sel.canRequest && <u>예약요청</u>}{sel.group && <u>단체가능</u>}<u>왕복 {sel.walk * 2}분</u></i></span></button>
+          <div className="mc-actions"><Heart id={sel.id} className="sq" /><button className="mc-go" onClick={() => go('guide', sel.id)}><Icon n="walk" s={18} sw={2.2} />길안내 시작</button></div>
         </div>
       </main>
       <TabBar />
