@@ -1,6 +1,6 @@
 /* 피그마 「어디가게 앱」 토큰 */
 :root {
-  --or: #ff6a3d; --or2: #ff8a63; --peach: #fff1eb; --peach2: #ffe3d8;
+  --or: #F56B24; --or2: #FF8A4C; --peach: #FFF3EC; --peach2: #FFE4D4;
   --ink: #1a1a1a; --dark: #1c211e; --g0: #f4f5f7; --g1: #f1f2f4; --line: #e9ebee;
   --mut: #868b93; --mut2: #6a6f77; --mut3: #b3b7be; --beige: #f1efea;
   --y-bg: #fbf0d2; --y-fg: #9a6b12; --green: #24935a; --green-bg: #e3f4ea; --red: #e5484d; --red-bg: #fde8e8;
@@ -1245,3 +1245,87 @@ body, button, input, textarea { word-break: keep-all; overflow-wrap: break-word;
 .mp2-list em { font-style: normal; font-size: 13px; font-weight: 700; color: var(--or); }
 .mp2-list em.ok { color: #1a9a55; }
 .mp2-list em.plain { color: #1f242c; font-weight: 700; font-size: 15px; }
+/* 홈 메인 카드: 브랜드 주황으로 진하게 */
+.h2-hero { background: var(--or); color: #fff; }
+.h2-hero h2 { color: #fff; }
+.h2-hero p { color: #ffe3d6; }
+.h2-hero p button { color: #fff; text-decoration-color: #ffffff88; }
+.h2-hero .opts button { background: #ffffff2e !important; color: #fff !important; }
+.h2-hero .opts button.on { background: #fff !important; color: var(--or) !important; }
+.h2-cta { background: #fff; color: var(--or); }
+.h2-dish { border-color: #ffffff55; }
+/* ===== AI 추천 챗봇 (보내주신 레퍼런스) ===== */
+.cb-head { display: flex; align-items: center; justify-content: space-between; height: 52px; padding: 0 12px; background: #fff; position: relative; z-index: 2; }
+.cb-head b { font-size: 17px; font-weight: 700; color: #1f242c; }
+.cb-head button { min-width: 56px; color: #1f242c; text-align: left; }
+.cb-new { text-align: right !important; font-size: 14px; color: #6b7078 !important; }
+.cb { background: #fff; padding: 8px 20px 20px; }
+.cb.empty { background: radial-gradient(120% 60% at 50% 100%, #ffe1d2 0%, #fff4ee 45%, #fff 75%); display: flex; flex-direction: column; justify-content: center; }
+.cb-hero { text-align: center; padding-bottom: 40px; }
+.cb-hero h1 { font-size: 26px; font-weight: 700; line-height: 1.45; color: #1f242c; margin: 0 0 12px; }
+.cb-hero p { font-size: 14px; color: #8a8f96; margin: 0 0 30px; }
+.cb-sugs { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.cb-sugs button { display: inline-flex; align-items: center; gap: 8px; height: 50px; padding: 0 22px; background: #fff; border-radius: 25px; box-shadow: 0 4px 18px #f5531c1f; font-size: 16px; font-weight: 600; color: #1f242c; }
+.cb-sugs svg { color: var(--or); }
+.cb-msg { display: flex; flex-direction: column; align-items: flex-start; margin-bottom: 10px; }
+.cb-msg.user { align-items: flex-end; margin: 18px 0; }
+.cb-ava { width: 44px; height: 44px; border-radius: 50%; background: #fff0e9; display: grid; place-items: center; margin: 14px 0 10px; }
+.cb-ava img { width: 26px; height: 26px; }
+.cb-bubble { max-width: 82%; background: #f5f6f8; border-radius: 22px; padding: 16px 20px; font-size: 16px; line-height: 1.55; color: #1f242c; white-space: pre-line; }
+.cb-msg.user .cb-bubble { background: var(--or); color: #fff; font-weight: 600; padding: 15px 22px; }
+.cb-card { width: 88%; background: #f5f6f8; border-radius: 22px; padding: 18px 18px 6px; margin-top: 8px; }
+.cb-card-h { display: block; font-size: 17px; font-weight: 700; color: #1f242c; padding: 0 2px 14px; border-bottom: 1px solid #e6e7ea; }
+.cb-card > button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 0; text-align: left; color: #9ea3aa; }
+.cb-card > button + button { border-top: 1px solid #ebecef; }
+.cb-card img { width: 46px; height: 46px; border-radius: 12px; object-fit: cover; }
+.cb-card span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.cb-card span b { font-size: 15px; font-weight: 700; color: #1f242c; }
+.cb-card span small { font-size: 12px; color: #8a8f96; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cb-card span small.ok { color: #1a9a55; }
+.cb-card em { font-style: normal; font-size: 14px; font-weight: 700; color: #1f242c; white-space: nowrap; }
+.cb-cta { width: 88%; height: 56px; margin-top: 12px; border-radius: 28px; background: var(--or); color: #fff; font-size: 16px; font-weight: 700; }
+.cb-extra { width: 88%; margin-top: 8px; }
+.cb-extra .chat-card { background: #f5f6f8; border-radius: 22px; padding: 18px; border: 0; }
+.cb-extra .btn.primary { border-radius: 28px; height: 52px; }
+.cb-composer { background: #fff; padding: 8px 16px 12px; }
+.cb.empty + .cb-composer { background: #ffe1d2; }
+.cb-quick { display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px 10px; padding: 0 16px; scrollbar-width: none; }
+.cb-quick button { flex: 0 0 auto; height: 34px; padding: 0 14px; border: 1px solid #e3e5e8; border-radius: 17px; font-size: 13px; font-weight: 600; color: #444; background: #fff; }
+.cb-box { background: #ffffffd9; border: 1px solid #ffffff; border-radius: 26px; padding: 16px 14px 12px 20px; box-shadow: 0 6px 24px #f5531c1a; }
+.cb-composer:not(:has(+ *)) .cb-box, .cb-box { backdrop-filter: blur(8px); }
+.cb-box textarea { width: 100%; border: 0; outline: 0; resize: none; background: none; font: inherit; font-size: 16px; color: #1f242c; }
+.cb-box textarea::placeholder { color: #9ea3aa; }
+.cb-box > div { display: flex; justify-content: flex-end; gap: 10px; }
+.cb-mic, .cb-send { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; }
+.cb-mic { background: #fff; color: #1f242c; box-shadow: 0 2px 8px #0000001a; }
+.cb-send { width: 60px; border-radius: 23px; background: #ffd9c8; color: #fff; }
+.cb-send.on { background: var(--or); }
+/* 예약 내역: 탭 테두리 상자 제거, 카드·문구 좌우 여백 통일 */
+.u-tabs { background: #fff; margin: 0; padding: 0 20px; }
+.u-tabs button { border: 0 !important; border-bottom: 2.5px solid transparent !important; border-radius: 0 !important; outline: 0; font-size: 14px; }
+.u-tabs button.on { border-bottom-color: var(--or) !important; }
+.rs { background: #fff; padding: 16px 20px 24px !important; display: flex; flex-direction: column; gap: 12px; }
+.rs .res-card { margin: 0 !important; padding: 16px !important; border: 1px solid #e9eaed !important; border-radius: 16px !important; box-shadow: none !important; background: #fff; }
+.rs .rc-top { display: flex; align-items: center; gap: 14px; }
+.rs .rc-top span { display: flex; flex-direction: column; gap: 4px; }
+.rs .rc-top b { display: flex; align-items: center; gap: 8px; font-size: 17px; }
+.rs .notice.sm { margin: 14px 0 0 !important; padding: 12px 14px !important; border: 0 !important; border-radius: 12px !important; font-size: 13px; }
+.rs .foot { margin: 6px 0 0; padding: 0; font-size: 12px; color: #9ea3aa; text-align: center; }
+.rs .empty { padding: 40px 0; text-align: center; color: #9ea3aa; }
+.rs .notice.sm { background: #f7f8fa !important; }
+.cb:not(.empty) + .cb-composer .cb-box { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 18px; border-radius: 28px; border: 1px solid #e6e7ea; box-shadow: none; }
+.cb:not(.empty) + .cb-composer .cb-box textarea { flex: 1; padding: 10px 0; }
+.cb:not(.empty) + .cb-composer .cb-mic { box-shadow: none; background: none; width: 40px; height: 40px; }
+.cb:not(.empty) + .cb-composer .cb-send { width: 44px; height: 44px; border-radius: 50%; }
+.cb.empty + .cb-composer .cb-box textarea { min-height: 48px; }
+/* 탁한 톤 정리: 로고 주황 기준으로 연한 톤 통일 */
+.mp2-top { background: #F56B24; }
+.cb.empty { background: radial-gradient(120% 55% at 50% 100%, #FFE4D4 0%, #FFF3EC 45%, #fff 75%); }
+.cb.empty + .cb-composer { background: #FFE4D4; }
+.cb-send { background: #FFD3BB; }
+.cb-ava, .lg-plus { background: #FFF3EC; }
+.dd-tags u.hot, .gl-pin i { box-shadow: none; }
+.dd-tags u.hot { background: #FFF3EC; }
+.gl-pin.sel em, .gl-pin.sel em::after { background: #F56B24; }
+.tl-body { border-left-color: #FFD3BB; }
+.tl-date i { box-shadow: 0 0 0 3px #FFE4D4; }

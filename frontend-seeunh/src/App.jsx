@@ -83,6 +83,7 @@ export default function App() {
   const top3 = (openNear.length ? openNear.filter(p => trip(p) <= minutes).concat(openNear) : SOLO_ORDER.map(byId)).filter((p, i, a) => a.indexOf(p) === i).slice(0, 3)
   const showToast = t => { setToast(t); setTimeout(() => setToast(''), 1800) }
 
+  useEffect(() => { if (page !== 'chat') return; const t = setTimeout(() => { const el = document.querySelector('.chat-body'); if (el) el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' }) }, 60); return () => clearTimeout(t) }, [chat, page])
   const go = (next, id) => { if (id != null) setSelectedId(id); setHistory(h => [...h, page]); setPage(next); window.scrollTo(0, 0) }
   if (import.meta.env.DEV) window.__go = go
   const back = () => { if (history.length) { setPage(history[history.length - 1]); setHistory(history.slice(0, -1)) } else setPage('home'); window.scrollTo(0, 0) }
@@ -172,25 +173,30 @@ export default function App() {
     </>,
 
     // ================= 02 AI 채팅 =================
-    chat: () => <>
-      <StatusBar /><Header title="AI 추천" />
-      <div className="ctx-chip"><Icon n="clock" s={15} sw={2.2} className="orange" />{mode === 'solo' ? `공강 ${minutes}분 · ${fromB} → ${toB} · 1만 원 이하` : `다음 주 목요일 19:00 · ${people}명 · 단체`}</div>
-      <main className="scroll gray chat-body">
-        {chat.map((m, i) => <div key={i} className={'msg ' + m.role}>
-          {m.role === 'bot' && <div className="bot-name"><span className="bot-ava"><Icon n="spark" s={16} fill="currentColor" sw={1} /></span>어디가게 AI</div>}
-          <div className="bubble">
-            {m.text}
-            {m.list && <><div className="bm-results">{m.list.map(id => { const p = byId(id); const on = ['영업 중', '곧 마감'].includes(p.status); return <button key={id} className="bm-item" onClick={() => go('detail', id)}><img src={p.img} alt="" /><span><em className={on ? 'ok' : 'off'}>{p.status}</em><b>{p.name}</b><small>{p.cat} · {p.menu[0]?.[0]} {p.menu[0]?.[1]}</small><small className="meta">도보 {p.walk}분 · 리뷰 {p.reviews}</small><i className="chips">{p.canRequest && <u>예약요청</u>}{p.group && <u>단체가능</u>}</i></span></button> })}</div>{m.list.length > 1 && <button className="ai-link" onClick={() => go('compare')}>한눈에 비교하기<Icon n="right" s={14} sw={2.4} /></button>}</>}
+    chat: () => { const Q = [['혼자 빨리 먹을 곳 추천해 줘', '혼자 빨리 먹을 수 있는 곳 추천해줘'], ['공강 1시간, 국수 먹고 싶어', '공강 1시간, 국수 먹고 싶어'], ['25명 개총할 곳 찾아 줘', '25명 개총할 곳 찾아줘']]; const empty = !chat.some(m => m.role === 'user'); return <>
+      <StatusBar />
+      <header className="cb-head"><button onClick={back} aria-label="뒤로 가기"><Icon n="back" s={24} sw={2} /></button><b>{empty ? '' : 'AI 추천'}</b><button className="cb-new" onClick={() => setChat([greeting()])}>{empty ? '' : '새 대화'}</button></header>
+      <main className={'scroll cb chat-body' + (empty ? ' empty' : '')}>
+        {empty ? <div className="cb-hero">
+          <h1>오늘 어디서 먹을지<br />편하게 물어보세요</h1>
+          <p>{mode === 'solo' ? `공강 ${minutes}분 · ${fromB} → ${toB}` : `${people}명 단체 · ${fmtDate(bookDate)}`} 기준으로 찾아 드려요</p>
+          <div className="cb-sugs">{Q.map(([l, q]) => <button key={l} onClick={() => sendMessage(q)}><Icon n="spark" s={16} fill="currentColor" sw={1} />{l}</button>)}</div>
+        </div> : chat.map((m, i) => <div key={i} className={'cb-msg ' + m.role}>
+          {m.role === 'bot' && chat[i - 1]?.role !== 'bot' && <span className="cb-ava"><img src="/favicon.svg" alt="" /></span>}
+          <div className="cb-bubble">{m.text}</div>
+          {m.list && <><div className="cb-card"><b className="cb-card-h">조건에 맞는 곳 {m.list.length}곳</b>{m.list.map(id => { const p = byId(id); const on = ['영업 중', '곧 마감'].includes(p.status); return <button key={id} onClick={() => go('detail', id)}><img src={p.img} alt="" /><span><b>{p.name}</b><small className={on ? 'ok' : ''}>{p.status} · {p.menu[0]?.[0]} {p.menu[0]?.[1]}</small></span><em>도보 {p.walk}분</em><Icon n="right" s={16} /></button> })}</div>{m.list.length > 1 && <button className="cb-cta" onClick={() => go('compare')}>한눈에 비교하기</button>}</>}
+          {(m.card || m.action) && <div className="cb-extra">
             {m.card && (() => { const p = byId(m.card); return <div className="chat-card"><small className="kick">{p.cat} · 리뷰 {p.reviews}</small><div className="cc-row"><Thumb p={p} size={52} /><span><b>{p.name} <em className={'pill ' + (['영업 중', '곧 마감'].includes(p.status) ? 'confirmed' : 'rejected')}>{p.status}</em></b><small>정문에서 도보 {p.walk}분</small></span></div><p>{p.menu.slice(0, 2).map(x => x.join(' ')).join(' · ')}</p><p className="muted">{p.hours}</p>{p.group ? <button className="btn primary sm" onClick={() => go('booking', p.id)}>예약 요청 보내기</button> : <button className="btn primary sm" onClick={() => go('guide', p.id)}>{p.name} 길안내 보기</button>}</div> })()}
             {m.action && <button className="btn primary sm" onClick={() => go('booking', m.action.id)}>{m.action.label}</button>}
-          </div>
+          </div>}
         </div>)}
-
       </main>
-      <div className="quick-replies">{['혼자 빨리 먹을 곳', '공강 1시간, 국수', '25명 개총 장소', `${byId(3).name} 예약`].map(q => <button key={q} onClick={() => sendMessage(q.replace('혼자 빨리 먹을 곳', '혼자 빨리 먹을 수 있는 곳 추천해줘').replace('25명 개총 장소', '25명 개총할 곳 찾아줘').replace(' 예약', ' 예약도 돼?').replace('공강 1시간, 국수', '공강 1시간, 국수 먹고 싶어'))}>{q}</button>)}</div>
-      <div className="composer"><div className={message.trim() ? 'has' : ''}><input value={message} onChange={e => setMessage(e.target.value)} onKeyDown={e => e.key === 'Enter' && !e.nativeEvent.isComposing && sendMessage()} placeholder="원하는 조건을 말해 보세요" /><button onClick={() => sendMessage()} aria-label="보내기"><Icon n="send" s={18} sw={2.2} /></button></div></div>
+      <div className="cb-composer">
+        {!empty && <div className="cb-quick">{Q.map(([l, q]) => <button key={l} onClick={() => sendMessage(q)}>{l}</button>)}</div>}
+        <div className="cb-box"><textarea rows={1} value={message} onChange={e => setMessage(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); sendMessage() } }} placeholder="메뉴나 시간을 알려 주세요" /><div><button className="cb-mic" onClick={() => showToast('음성 입력은 준비 중이에요')} aria-label="음성 입력"><Icon n="mic" s={20} /></button><button className={'cb-send' + (message.trim() ? ' on' : '')} onClick={() => sendMessage()} aria-label="보내기"><Icon n="up" s={20} sw={2.4} /></button></div></div>
+      </div>
       <TabBar />
-    </>,
+    </> },
 
     search: () => { const words = ['국밥', '칼국수', '초밥', '돈가스', '김치찌개', '고기', '양꼬치', '샐러드', '중식', '카페']; const q = search.trim(); const res = q ? PLACES.filter(p => (p.name + p.cat + p.menu.map(m => m[0]).join() + p.tags.join()).includes(q)) : []; return <>
       <StatusBar />
@@ -374,7 +380,7 @@ export default function App() {
     reservations: () => { const list = reservations.filter(r => r.state === resTab); return <>
       <StatusBar /><Header title="예약 내역" />
       <div className="u-tabs">{[['pending', '예약 요청 중'], ['confirmed', '예약 확정'], ['rejected', '예약 거절'], ['done', '이용 완료']].map(([k, l]) => <button key={k} className={resTab === k ? 'on' : ''} onClick={() => setResTab(k)}>{l}</button>)}</div>
-      <main className="scroll gray stack-pad">
+      <main className="scroll rs">
         {list.map(r => { const p = byId(r.placeId); return <button className="card res-card" key={r.id} onClick={() => { setCurrentRes(r.id); go('bookingStatus') }}><div className="rc-top"><Thumb p={p} size={56} /><span><b>{p.name}<Pill state={r.state} /></b><small>{r.date} {r.time} · {r.people}명</small></span></div>
           {r.state === 'pending' && <div className="notice sm"><Icon n="clock" s={15} sw={2.2} />음식점이 확인하는 중이에요 · 보통 5분 안에 답이 와요</div>}
           {r.state === 'confirmed' && <div className="notice sm green-n"><Icon n="check" s={15} sw={2.4} />예약이 확정됐어요 · 방문 10분 전 알림을 보내드려요</div>}

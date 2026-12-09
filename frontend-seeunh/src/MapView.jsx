@@ -42,7 +42,7 @@ export default function MapView({ pins = [], selected, onPick, route, center, zo
     const draw = () => {
       const data = { type: 'Feature', geometry: { type: 'LineString', coordinates: route } }
       if (m.getSource('route')) m.getSource('route').setData(data)
-      else { m.addSource('route', { type: 'geojson', data }); m.addLayer({ id: 'route', type: 'line', source: 'route', paint: { 'line-color': '#ff6a3d', 'line-width': 6 }, layout: { 'line-cap': 'round', 'line-join': 'round' } }) }
+      else { m.addSource('route', { type: 'geojson', data }); m.addLayer({ id: 'route', type: 'line', source: 'route', paint: { 'line-color': '#F56B24', 'line-width': 6 }, layout: { 'line-cap': 'round', 'line-join': 'round' } }) }
       const b = route.reduce((bb, c) => bb.extend(c), new maplibregl.LngLatBounds(route[0], route[0])); m.fitBounds(b, { padding: { top: 90, bottom: 470, left: 50, right: 50 }, duration: 600 })
     }
     m.loaded() ? draw() : m.once('load', draw)
