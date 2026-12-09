@@ -15,7 +15,7 @@ export const posOf = p => {
 export default function MapView({ pins = [], selected, onPick, route, center, zoom = 16.3, pitch = 58, bearing = -20, flat = false, interactive = true }) {
   const box = useRef(null), map = useRef(null), marks = useRef([])
   useEffect(() => {
-    const m = new maplibregl.Map({ container: box.current, style: 'https://tiles.openfreemap.org/styles/liberty', center: center || GATE, zoom, pitch: flat ? 0 : pitch, bearing: flat ? 0 : bearing, interactive, attributionControl: { compact: true }, maxPitch: 70 })
+    const m = new maplibregl.Map({ container: box.current, style: 'https://tiles.openfreemap.org/styles/bright', center: center || GATE, zoom, pitch: flat ? 0 : pitch, bearing: flat ? 0 : bearing, interactive, attributionControl: { compact: true }, maxPitch: 70 })
     map.current = m
     m.on('load', () => {
       m.getStyle().layers.forEach(l => { if (l.type === 'symbol' && l.layout?.['text-field']) m.setLayoutProperty(l.id, 'text-field', ['coalesce', ['get', 'name:ko'], ['get', 'name']]) })
@@ -31,8 +31,8 @@ export default function MapView({ pins = [], selected, onPick, route, center, zo
     pins.forEach(pn => {
       const el = document.createElement('button')
       el.type = 'button'
-      el.className = 'gl-pin' + (selected === pn.id ? ' sel' : '') + (pn.closed ? ' closed' : '')
-      el.innerHTML = (selected === pn.id && pn.bubble ? `<em>${pn.bubble}</em>` : '') + `<i></i><span>${pn.label}</span>`
+      el.title = pn.label; el.className = 'gl-pin nv' + (selected === pn.id ? ' sel' : '') + (pn.closed ? ' closed' : '')
+      el.innerHTML = (selected === pn.id && pn.bubble ? `<em>${pn.bubble}</em>` : '') + `<i><b></b></i>` + (selected === pn.id ? `<span>${pn.label}</span>` : '')
       el.onclick = e => { e.stopPropagation(); onPick?.(pn.id) }
       marks.current.push(new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat(pn.at).addTo(m))
     })
@@ -52,6 +52,7 @@ export default function MapView({ pins = [], selected, onPick, route, center, zo
     const apply = () => { if (m.getLayer('building-3d')) m.setLayoutProperty('building-3d', 'visibility', flat ? 'none' : 'visible'); m.easeTo({ pitch: flat ? 0 : pitch, bearing: flat ? 0 : bearing, duration: 500 }) }
     m.loaded() ? apply() : m.once('load', apply)
   }, [flat])
-  useEffect(() => { const p = pins.find(x => x.id === selected); if (p && map.current) { const m = map.current; const go = () => m.easeTo({ center: p.at, offset: [0, -190], duration: 600 }); m.loaded() ? go() : m.once('load', go) } }, [selected])
+  const prevSel = useRef(selected)
+  useEffect(() => { if (prevSel.current === selected) return; prevSel.current = selected; const p = pins.find(x => x.id === selected); if (p && map.current) { const m = map.current; const go = () => m.easeTo({ center: p.at, offset: [0, -190], duration: 600 }); m.loaded() ? go() : m.once('load', go) } }, [selected])
   return <div ref={box} className="gl-map" />
 }

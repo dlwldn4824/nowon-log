@@ -1340,3 +1340,46 @@ body, button, input, textarea { word-break: keep-all; overflow-wrap: break-word;
 .dd-btn:not(:disabled) { background: var(--or) !important; color: #fff !important; }
 
 body, button, input, textarea, select { font-family: 'NSR', 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif; letter-spacing: -0.01em; }
+/* ===== 아이콘 스티커 · 배경 장식 ===== */
+.stk { position: absolute; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; background: #fff; border: 3px solid #fff; box-shadow: 0 6px 16px #0000002e; pointer-events: none; z-index: 2; }
+.stk img { width: 64%; height: 64%; }
+.ghost { position: absolute; display: block; background: #fff; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-size: contain; mask-size: contain; pointer-events: none; }
+/* 홈 카드 */
+.h2-hero { isolation: isolate; }
+.g-hero { width: 150px; height: 150px; right: 18px; top: -18px; opacity: .16; transform: rotate(18deg); z-index: 0; }
+.h2-hero > *:not(.ghost):not(.stk):not(.h2-dish) { position: relative; z-index: 1; }
+.s-hero { right: 84px; bottom: 74px; transform: rotate(-14deg); width: 50px; height: 50px; z-index: 3; }
+/* 챗봇 첫 화면 */
+.cb-stks { position: relative; height: 76px; width: 140px; margin: 0 auto 14px; }
+.s-chat1 { left: 22px; top: 6px; width: 62px; height: 62px; transform: rotate(-10deg); }
+.s-chat2 { right: 18px; top: 22px; width: 46px; height: 46px; transform: rotate(14deg); }
+/* 마이페이지 헤더 */
+.mp2-top { position: relative; overflow: hidden; }
+.mp2-top > *:not(.ghost) { position: relative; z-index: 1; }
+.g-my1 { width: 170px; height: 170px; left: -36px; top: 70px; opacity: .14; transform: rotate(-20deg); }
+.g-my2 { width: 130px; height: 130px; right: -24px; bottom: 30px; opacity: .14; transform: rotate(12deg); }
+/* 로그 작성 제목 */
+.lg-title { position: relative; }
+.s-log { right: 6px; top: 0; width: 64px; height: 64px; transform: rotate(12deg); }
+/* ===== 지도 핀: 네이버 지도식 아이콘 핀 ===== */
+.gl-pin.nv { display: flex !important; flex-direction: column; align-items: center; gap: 3px; padding: 0 !important; background: none !important; box-shadow: none !important; border: 0 !important; }
+.gl-pin.nv i { position: relative; width: 36px; height: 36px; border-radius: 50%; background: #fff !important; border: 2.5px solid #1f242c; box-shadow: 0 3px 8px #00000040 !important; display: grid; place-items: center; }
+.gl-pin.nv i::after { content: ""; position: absolute; left: 50%; bottom: -8px; width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 8px solid #1f242c; transform: translateX(-50%); }
+.gl-pin.nv i b { width: 20px; height: 20px; background: #1f242c; -webkit-mask: url(/icons/02_cutlery.svg) center/contain no-repeat; mask: url(/icons/02_cutlery.svg) center/contain no-repeat; }
+.gl-pin.nv.closed i { border-color: #9ea3aa; } .gl-pin.nv.closed i::after { border-top-color: #9ea3aa; } .gl-pin.nv.closed i b { background: #9ea3aa; }
+.gl-pin.nv.sel i { width: 46px; height: 46px; border: 3px solid var(--or); box-shadow: 0 4px 12px #FF522566 !important; }
+.gl-pin.nv.sel i::after { border-top-color: var(--or); bottom: -10px; border-left-width: 7px; border-right-width: 7px; border-top-width: 10px; }
+.gl-pin.nv.sel i b { width: 26px; height: 26px; background: var(--or); }
+.gl-pin.nv span { margin-top: 8px; font-size: 14px; font-weight: 800; color: #1f242c; text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff; }
+.gl-pin.nv.sel em { margin-bottom: 8px; }
+.dd-fabs { bottom: 392px; flex-direction: row; } .map-screen.dd .dd-fabs { bottom: auto; top: 170px; left: auto; right: 16px; flex-direction: column; }
+/* 예약 확정: 실제 지도 + 버튼 줄 정렬 */
+.mini-map2 { position: relative; height: 170px; border-radius: 16px; overflow: hidden; border: 1px solid #e9eaed; margin-top: 4px; }
+.mini-map2 > div { position: absolute; inset: 0; }
+.two2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: stretch; margin-top: 8px; }
+.two2 .btn { margin: 0 !important; height: 52px; width: 100%; }
+.mini-map2 { width: 100%; align-self: stretch; flex: none; }
+.mini-map2 .maplibregl-map, .mini-map2 > div > div { width: 100%; height: 100%; }
+.two2 { width: 100%; align-self: stretch; }
+.mini-map2 .gl-map { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ai-note { top: auto !important; bottom: 54px !important; right: 14px !important; left: auto !important; font-size: 11px; color: #fff; background: #0006; padding: 3px 8px; border-radius: 10px; text-decoration: none; }

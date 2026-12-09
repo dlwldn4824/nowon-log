@@ -18,6 +18,8 @@ export default function App() {
   const [ownerLive, setOwnerLive] = useState({})
   const [page, setPage] = useState('home')
   const [liveAt, setLiveAt] = useState(null)
+  const [gPhotos, setGPhotos] = useState({})
+  useEffect(() => { fetch('/api/photos').then(r => r.json()).then(d => { if (!d.live) return; Object.entries(d.places || {}).forEach(([id, gp]) => { const p = byId(+id); if (p && gp.photos?.length) Object.assign(p, { img: gp.photos[0].url, photos: gp.photos.map(x => x.url), credit: { by: gp.photos[0].by, url: gp.photos[0].byUrl, src: 'Google 지도' } }) }); setGPhotos(d.places || {}) }).catch(() => {}) }, [])
   useEffect(() => { fetch('/api/places?names=' + encodeURIComponent(PLACES.map(p => p.name).join('|'))).then(r => r.json()).then(d => { if (!d.live) return; for (const p of PLACES) { const l = d.places[p.name]; if (!l) continue; if (l.hoursRaw?.length) { p.hoursRaw = l.hoursRaw; p.hours = hoursOf(l.hoursRaw); p.status = statusOf(l.hoursRaw) } if (l.phone) p.phone = l.phone; p.canRequest = l.canRequest } setLiveAt(d.at) }).catch(() => {}) }, [])
   const [history, setHistory] = useState([])
   const [mode, setMode] = useState('solo')
@@ -36,7 +38,7 @@ export default function App() {
   const [search, setSearch] = useState('')
   const [resTab, setResTab] = useState('pending')
   const [mapSel, setMapSel] = useState(8)
-  const [mapFlat, setMapFlat] = useState(false)
+  const [mapFlat, setMapFlat] = useState(true)
   const [recenter, setRecenter] = useState(0)
   const [myTab, setMyTab] = useState('log')
   const [logs, setLogs] = useState(() => [
@@ -58,7 +60,8 @@ export default function App() {
   const [toast, setToast] = useState('')
 
   // 사장님 앱에서 바꾼 영업 상태를 id 9 가게에 반영
-  const live = p => p.id === 9 && ownerLive.status ? { ...p, status: ownerLive.status, hours: ownerLive.hours || p.hours } : p
+  const withPhotos = p => { const gp = gPhotos[p.id]; return gp ? { ...p, img: gp.photos[0].url, photos: gp.photos.map(x => x.url), credit: { by: gp.photos[0].by, url: gp.photos[0].byUrl, src: 'Google 지도' } } : p }
+  const live = p0 => { const p = withPhotos(p0); return p.id === 9 && ownerLive.status ? { ...p, status: ownerLive.status, hours: ownerLive.hours || p.hours } : p }
   useEffect(() => { const f = () => setApp(window.location.hash === '#owner' ? 'owner' : 'student'); window.addEventListener('hashchange', f); return () => window.removeEventListener('hashchange', f) }, [])
   const switchApp = next => { setApp(next); window.history.replaceState(null, '', next === 'owner' ? '#owner' : '#'); window.scrollTo(0, 0) }
   const place = live(byId(selectedId) || PLACES[0])
@@ -128,6 +131,8 @@ export default function App() {
   // ---------- 공통 UI ----------
   const Header = ({ title, right = '' }) => <header className="top-header"><button className="round-btn" onClick={back} aria-label="뒤로 가기"><Icon n="back" s={20} sw={2.4} /></button><strong>{title}</strong>{right && <small>{right}</small>}</header>
   const TabBar = () => <nav className="tabbar">{NAV.map(n => <button key={n.id} className={NAV_OF[page] === n.id ? 'on' : ''} onClick={() => n.id === 'chat' ? (setHistory([]), openChat()) : navigate(n.id)}><Icon n={n.icon} s={22} sw={1.8} /><span>{n.label}</span></button>)}</nav>
+  const Sticker = ({ n, className = '' }) => <span className={'stk ' + className} aria-hidden="true"><img src={`/icons/${n}.svg`} alt="" /></span>
+  const Ghost = ({ n, className = '' }) => <span className={'ghost ' + className} style={{ WebkitMaskImage: `url(/icons/${n}.svg)`, maskImage: `url(/icons/${n}.svg)` }} aria-hidden="true" />
   const Heart = ({ id, size = 22, className = '' }) => <button className={'heart-btn ' + className + (liked.includes(id) ? ' on' : '')} onClick={e => { e.stopPropagation(); toggleLike(id) }} aria-label="찜하기"><Icon n="heart" s={size} fill={liked.includes(id) ? 'currentColor' : 'none'} /></button>
   const Thumb = ({ p, size = 76 }) => <img className="thumb" src={p.img} alt="" style={{ width: size, height: size }} />
   const ListCard = ({ p, meta, onClick }) => { const on = ['영업 중', '곧 마감'].includes(p.status); return <div role="button" tabIndex={0} className="bm-item lc2" onClick={onClick || (() => go('detail', p.id))}><img src={p.img} alt="" /><span><em className={on ? 'ok' : 'off'}>{p.status}</em><b>{p.name}</b><small>{p.cat} · {p.menu[0]?.[0]} {p.menu[0]?.[1]}</small><small className="meta">{meta || `도보 ${p.walk}분 · 리뷰 ${p.reviews}`}</small></span><Heart id={p.id} /></div> }
@@ -153,6 +158,8 @@ export default function App() {
           <p>{mode === 'solo' ? <><button onClick={() => setSheet('from')}>{fromB}</button> → <button onClick={() => setSheet('to')}>{toB}</button> · {minutes}분</> : <><button onClick={() => setSheet('date')}>{fmtDate(bookDate)}</button> · <button onClick={() => setSheet('people')}>{people}명</button> · {budget}</>}</p>
           <div className="opts">{(mode === 'solo' ? [30, 45, 60, 120] : ['1만 원', '2만 원', '3만 원', '상관없음']).map(v => <button key={v} className={(mode === 'solo' ? minutes === v : budget === v) ? 'on' : ''} onClick={() => mode === 'solo' ? setMinutes(v) : setBudget(v)}>{mode === 'solo' ? `${v}분` : v}</button>)}</div>
           <button className="h2-cta" onClick={() => { setChat([]); sendMessage(mode === 'solo' ? '혼자 빨리 먹을 수 있는 곳 추천해줘' : `${people}명 개총할 곳 찾아줘`, true); go('chat') }}>{mode === 'solo' ? `다녀올 곳 ${feasible.length}곳 보기` : `단체 가능 ${fitGroups.length}곳 보기`}<span>▶</span></button>
+          <Ghost n="02_cutlery" className="g-hero" />
+          <Sticker n="03_serving_cloche" className="s-hero" />
           <img className="h2-dish" src={(mode === 'solo' ? byId(4) : byId(9)).img} alt="" />
         </section>
         {(() => { const r = reservations.find(x => ['pending', 'confirmed'].includes(x.state)); if (!r) return null; const p = byId(r.placeId); return <button className="h2-row" onClick={() => { setCurrentRes(r.id); go('bookingStatus') }}><Icon n="cal" s={20} className="orange" /><span>{p.name} · {r.short} {r.clock}</span><b>{r.state === 'confirmed' ? '확정' : '대기'}</b><Icon n="down" s={18} className="muted" /></button> })()}
@@ -178,6 +185,7 @@ export default function App() {
       <header className="cb-head"><button onClick={back} aria-label="뒤로 가기"><Icon n="back" s={24} sw={2} /></button><b>{empty ? '' : 'AI 추천'}</b><button className="cb-new" onClick={() => setChat([greeting()])}>{empty ? '' : '새 대화'}</button></header>
       <main className={'scroll cb chat-body' + (empty ? ' empty' : '')}>
         {empty ? <div className="cb-hero">
+          <div className="cb-stks"><Sticker n="05_chat_bubble" className="s-chat1" /><Sticker n="04_takeaway_drink" className="s-chat2" /></div>
           <h1>오늘 어디서 먹을지<br />편하게 물어보세요</h1>
           <p>{mode === 'solo' ? `공강 ${minutes}분 · ${fromB} → ${toB}` : `${people}명 단체 · ${fmtDate(bookDate)}`} 기준으로 찾아 드려요</p>
           <div className="cb-sugs">{Q.map(([l, q]) => <button key={l} onClick={() => sendMessage(q)}><Icon n="spark" s={16} fill="currentColor" sw={1} />{l}</button>)}</div>
@@ -231,7 +239,7 @@ export default function App() {
           <button className="round-btn white hero-back" onClick={back} aria-label="뒤로 가기"><Icon n="back" s={20} sw={2.4} /></button>
           <div className="hero-actions"><button className="round-btn white" onClick={() => share(`${place.name} · 어디가게`)} aria-label="공유"><Icon n="share" s={18} /></button><Heart id={place.id} className="round-btn white" /></div>
           <div className="hero-title"><span className="tag-or">{place.cat}</span><h1>{place.name}</h1><small><Icon n="pin" s={14} sw={2.4} />정문에서 도보 {place.walk}분 · {place.addr?.replace('서울특별시 ', '')}</small></div>
-          <em className="ai-note">메뉴 예시 사진 · Wikimedia Commons</em>
+          {place.credit && <a className="ai-note" href={place.credit.url} target="_blank" rel="noreferrer">사진 {place.credit.by} · {place.credit.src}</a>}
         </div>
         <div className="detail-body">
           <div className="info-row"><Icon n="clock" s={18} className="muted" /><span>{place.hours}</span><em className={'pill ' + (place.status === '영업 중' ? 'confirmed' : 'rejected')}>{place.status}</em></div>
@@ -284,11 +292,11 @@ export default function App() {
         <p className="muted center">{st === 'confirmed' ? '음식점이 예약을 수락했어요.' : st === 'rejected' ? <>해당 시간엔 자리가 어렵다고 해요.<br />비슷한 조건의 다른 가게를 추천해드릴게요.</> : <>음식점에서 확인하고 있어요.<br />수락되면 알림으로 알려드릴게요.</>}</p>
         {st !== 'rejected' && <div className="summary">{[['음식점', p.name], ['날짜', res.date], ['시간', res.time], ['인원', `${res.people}명`]].map(([k, v]) => <div key={k}><span>{k}</span><b>{v}</b></div>)}</div>}
         {st === 'pending' && <p className="small-note center">사장님이 수락해야 예약이 확정돼요</p>}
-        {st === 'confirmed' && <><div className="mini-map"><span className="road h" /><span className="road v" /><span className="road v2" /><em className="mm-label"><Icon n="pin" s={13} sw={2.4} />광운대학교</em><em className="mm-pin">1</em></div><p className="addr"><Icon n="pin" s={15} sw={2.2} className="orange" />{p.addr?.replace('서울특별시 ', '')} · 정문에서 도보 {p.walk}분</p></>}
+        {st === 'confirmed' && <><div className="mini-map2"><MapView pins={[{ id: p.id, at: posOf(p), label: p.name }]} selected={p.id} center={[posOf(p)[0], posOf(p)[1] + 0.0006]} zoom={16.2} flat interactive={false} /></div><p className="addr"><Icon n="pin" s={15} sw={2.2} className="orange" />{p.addr?.replace('서울특별시 ', '')} · 정문에서 도보 {p.walk}분</p></>}
         {st === 'rejected' && <><h3 className="left">이런 가게는 어때요?</h3><div className="stack">{[12, 10].map(id => { const q = byId(id); return <ListCard key={id} p={q} meta={`${q.short} · 도보 ${q.walk}분 · 단체 가능`} onClick={() => go('booking', id)} /> })}</div></>}
         <div className="grow" />
         {st === 'pending' && <><button className="share-line center" onClick={() => share(`${p.name} 예약 요청 · 어디가게`)}><Icon n="share" s={15} />일행에게 요청 상황 공유하기</button><button className="btn primary" onClick={() => { setResTab('pending'); navigate('reservations') }}>예약 내역 확인</button><button className="btn outline" onClick={() => navigate('home')}>홈으로</button></>}
-        {st === 'confirmed' && <><button className="btn primary" onClick={() => { setResTab('confirmed'); navigate('reservations') }}>예약 상세 보기</button><div className="two"><button className="btn outline" onClick={() => share(`${p.name} ${res.date} ${res.time} 예약 확정 · 어디가게`)}>↗ 일행에게 공유</button><button className="btn outline" onClick={() => navigate('home')}>홈으로</button></div></>}
+        {st === 'confirmed' && <><button className="btn primary" onClick={() => { setResTab('confirmed'); navigate('reservations') }}>예약 상세 보기</button><div className="two2"><button className="btn outline" onClick={() => share(`${p.name} ${res.date} ${res.time} 예약 확정 · 어디가게`)}>↗ 일행에게 공유</button><button className="btn outline" onClick={() => navigate('home')}>홈으로</button></div></>}
         {st === 'rejected' && <><button className="btn primary" onClick={() => { setChat([]); sendMessage(`${res.people}명 단체로 갈 다른 곳 찾아줘`, true); navigate('chat') }}>다른 음식점 추천받기</button><button className="btn outline" onClick={() => { setResTab('rejected'); navigate('reservations') }}>예약 내역 보기</button></>}
       </main>
     </> },
@@ -296,7 +304,7 @@ export default function App() {
     // ================= 06 지도 =================
     map: () => { const sel = live(byId(mapSel)); const isOn = p => ['영업 중', '곧 마감'].includes(p.status); const fit = p => mapFilter === '지금 영업 중' ? isOn(p) : mapFilter === '카페' ? p.cat.includes('카페') || p.id === 7 : mapFilter === '술' ? [9, 11, 12].includes(p.id) : mapFilter === '밥' ? p.id !== 7 : true; const pins = PLACES.filter(fit).map(p => ({ id: p.id, at: posOf(p), label: p.name, closed: !isOn(p), bubble: `정문에서 도보 ${p.walk}분` })); const mine = logs.filter(l => l.placeId === sel.id).length; return <>
       <main className="map-screen dd">
-        <MapView key={recenter} pins={pins} selected={mapSel} onPick={setMapSel} center={[127.0612, 37.6158]} zoom={15.9} flat={mapFlat} />
+        <MapView key={recenter} pins={pins} selected={mapSel} onPick={setMapSel} center={[127.0612, 37.6178]} zoom={15.1} flat={mapFlat} />
         <StatusBar />
         <button className="dd-search" onClick={() => go('search')}><span>맛집을 검색하세요</span><Icon n="search" s={22} sw={2.2} /></button>
         <div className="dd-cats">{['지금 영업 중', '밥', '카페', '술'].map(f => <button key={f} className={mapFilter === f ? 'on' : ''} onClick={() => setMapFilter(mapFilter === f ? '' : f)}>{f === '지금 영업 중' && <Icon n="clock" s={15} sw={2.2} />}{f}</button>)}</div>
@@ -309,7 +317,7 @@ export default function App() {
             <small>{sel.addr.replace('서울특별시 ', '')}</small>
             <small className="dd-meta">도보 {sel.walk}분 <i /> 리뷰 {sel.reviews}</small>
           </button>
-          <div className="dd-photos"><img src={sel.img} alt="" />{sel.menu.slice(0, 3).map(([m, pr]) => <div key={m} className="dd-menu"><b>{m}</b><small>{pr}</small></div>)}</div>
+          <div className="dd-photos">{(sel.photos.length ? sel.photos : [sel.img]).map(src => <img key={src} src={src} alt="" />)}{sel.menu.slice(0, 3).map(([m, pr]) => <div key={m} className="dd-menu"><b>{m}</b><small>{pr}</small></div>)}</div>
           <div className="dd-actions"><button className="dd-write" onClick={() => { setDraft({ date: iso(0), stars: 0, text: '', img: null }); go('log', sel.id) }}>맛집 기록 작성<Icon n="edit" s={16} sw={2} /></button><Heart id={sel.id} className="dd-mark" /></div>
         </div>
       </main>
@@ -321,7 +329,7 @@ export default function App() {
       <StatusBar />
       <main className="scroll lg">
         <div className="lg-top"><button onClick={back} aria-label="뒤로 가기"><Icon n="back" s={22} sw={2} /></button><b>로그 작성</b></div>
-        <h1>{place.name}에<br /><em>{n}번째</em> 방문이에요!</h1>
+        <div className="lg-title"><h1>{place.name}에<br /><em>{n}번째</em> 방문이에요!</h1><Sticker n="03_serving_cloche" className="s-log" /></div>
         <label className="lg-card lg-photo">{draft.img ? <img src={draft.img} alt="" /> : <><b>사진을 추가해 주세요 (선택)</b><small>*기록당 최대 1장 올릴 수 있어요.</small><span className="lg-plus">+</span></>}<input type="file" accept="image/*" hidden onChange={e => { const f = e.target.files?.[0]; if (f) setDraft(d => ({ ...d, img: URL.createObjectURL(f) })) }} /></label>
         <label className="lg-card lg-date"><b>방문 날짜</b><span><input type="date" value={draft.date} max={iso(0)} onChange={e => setDraft(d => ({ ...d, date: e.target.value }))} /><Icon n="cal" s={18} /></span></label>
         <div className="lg-card lg-stars"><b>만족도를 평가해 주세요.</b><div>{[1, 2, 3, 4, 5].map(k => <button key={k} className={draft.stars >= k ? 'on' : ''} onClick={() => setDraft(d => ({ ...d, stars: k }))} aria-label={`${k}점`}>★</button>)}</div></div>
@@ -352,6 +360,7 @@ export default function App() {
         <div className="mp2-top">
           <StatusBar />
           <div className="mp2-bar"><button onClick={() => go('reservations')} aria-label="알림"><Icon n="bell" s={22} />{wait > 0 && <i />}</button><button onClick={() => go('visits')} aria-label="설정"><Icon n="gear" s={22} /></button></div>
+          <Ghost n="02_cutlery" className="g-my1" /><Ghost n="05_chat_bubble" className="g-my2" />
           <div className="mp2-avatar"><img src="/favicon.svg" alt="" /></div>
           <button className="mp2-name" onClick={() => go('visits')}>광운 학생<Icon n="right" s={16} sw={2.6} /></button>
         </div>

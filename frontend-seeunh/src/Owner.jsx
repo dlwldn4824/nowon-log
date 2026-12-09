@@ -183,13 +183,13 @@ export default function Owner({ onLiveChange, onExit }) {
     my: () => <>
       <StatusBar />
       <main className="scroll gray o-my">
-        <div className="o-store"><img src={img('jeongyuk')} alt="" /><div><h1>{STORES[store].name}</h1><small>{byId(9).cat} · 정문에서 도보 {byId(9).walk}분</small><span className="o-ok sm">사업자 확인 완료</span></div></div>
+        <div className="o-store"><img src={byId(9).img} alt="" /><div><h1>{STORES[store].name}</h1><small>{byId(9).cat} · 정문에서 도보 {byId(9).walk}분</small><span className="o-ok sm">사업자 확인 완료</span></div></div>
         <div className="o-label">기본 정보</div>
         <div className="card o-info"><div><Icon n="pin" s={18} className="muted" /><span>{byId(9).addr}</span><button onClick={() => showToast('가게 정보는 HeyYumi 데이터로 자동 갱신돼요')}>수정 ›</button></div><div><Icon n="phone" s={17} className="muted" /><span>{byId(9).phone}</span></div></div>
         <div className="o-label">영업시간 · 휴무일</div>
         <div className="card o-hours"><b>{closeEarly ? `오늘만 12:00 – ${closeEarly}` : `매일 ${byId(9).hours}`}</b><small>{lastOrder ? '라스트오더 21:00 (오늘만)' : '라스트오더는 매장 기준'} · 휴무일 없음</small></div>
         <div className="o-label">메뉴판</div>
-        <div className="card o-menu">{MENU.map(([n, p, im]) => <div key={n}><img src={img(im)} alt="" /><span><b>{n}</b><small>{soldOut.includes(n) ? '오늘 품절' : p}</small></span></div>)}</div>
+        <div className="card o-menu">{MENU.map(([n, p, im]) => <div key={n}><img src={byId(9).img} alt="" /><span><b>{n}</b><small>{soldOut.includes(n) ? '오늘 품절' : p}</small></span></div>)}</div>
         <div className="o-label">좌석 · 조리</div>
         <div className="card o-seat">{[['혼밥 바 좌석', `있음 · 6석 (${solo})`], ['단체 최대 인원', groupOk === '가능' ? '30명' : '오늘 불가'], ['평균 조리 시간', '주문 후 8분']].map(([k, v]) => <div key={k}><span>{k}</span><b>{v}</b></div>)}</div>
         <div className="o-label">더보기</div>
