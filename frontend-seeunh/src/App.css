@@ -1,10 +1,14 @@
+@font-face{font-family:'NSR';font-weight:100 300;font-display:swap;src:url(https://hangeul.pstatic.net/hangeul_static/webfont/NanumSquareRound/NanumSquareRoundL.woff2) format('woff2'),url(https://hangeul.pstatic.net/hangeul_static/webfont/NanumSquareRound/NanumSquareRoundL.woff) format('woff')}
+@font-face{font-family:'NSR';font-weight:400 500;font-display:swap;src:url(https://hangeul.pstatic.net/hangeul_static/webfont/NanumSquareRound/NanumSquareRoundR.woff2) format('woff2'),url(https://hangeul.pstatic.net/hangeul_static/webfont/NanumSquareRound/NanumSquareRoundR.woff) format('woff')}
+@font-face{font-family:'NSR';font-weight:600 700;font-display:swap;src:url(https://hangeul.pstatic.net/hangeul_static/webfont/NanumSquareRound/NanumSquareRoundB.woff2) format('woff2'),url(https://hangeul.pstatic.net/hangeul_static/webfont/NanumSquareRound/NanumSquareRoundB.woff) format('woff')}
+@font-face{font-family:'NSR';font-weight:800 900;font-display:swap;src:url(https://hangeul.pstatic.net/hangeul_static/webfont/NanumSquareRound/NanumSquareRoundEB.woff2) format('woff2'),url(https://hangeul.pstatic.net/hangeul_static/webfont/NanumSquareRound/NanumSquareRoundEB.woff) format('woff')}
 /* 피그마 「어디가게 앱」 토큰 */
 :root {
   --or: #FF5225; --or2: #FF7A55; --peach: #FFF1EC; --peach2: #FFE2D8;
   --ink: #1a1a1a; --dark: #1c211e; --g0: #f4f5f7; --g1: #f1f2f4; --line: #e9ebee;
   --mut: #868b93; --mut2: #6a6f77; --mut3: #b3b7be; --beige: #f1efea;
   --y-bg: #fbf0d2; --y-fg: #9a6b12; --green: #24935a; --green-bg: #e3f4ea; --red: #e5484d; --red-bg: #fde8e8;
-  font-family: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  font-family: 'NSR', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
   color: var(--ink); background: #e6e7ea; font-synthesis: none; -webkit-font-smoothing: antialiased;
 }
 * { box-sizing: border-box; }
@@ -1329,3 +1333,10 @@ body, button, input, textarea { word-break: keep-all; overflow-wrap: break-word;
 .gl-pin.sel em, .gl-pin.sel em::after { background: #FF5225; }
 .tl-body { border-left-color: #FFCDBD; }
 .tl-date i { box-shadow: 0 0 0 3px #FFE2D8; }
+/* 기록 완료 버튼: 높이 고정, 비활성도 또렷하게 */
+.lg .dd-btn, .dd-btn { flex: none; display: flex; align-items: center; justify-content: center; width: 100%; height: 56px !important; min-height: 56px; padding: 0 !important; border-radius: 28px !important; font-size: 16px !important; font-weight: 700; line-height: 1; }
+.lg .dd-btn { margin: 16px 0 8px !important; }
+.dd-btn:disabled { background: #E3E5E8 !important; color: #8A8F96 !important; opacity: 1 !important; }
+.dd-btn:not(:disabled) { background: var(--or) !important; color: #fff !important; }
+
+body, button, input, textarea, select { font-family: 'NSR', 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif; letter-spacing: -0.01em; }
