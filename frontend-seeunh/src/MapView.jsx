@@ -12,18 +12,14 @@ export const posOf = p => {
   return [GATE[0] + (d * Math.sin(b)) / (111320 * Math.cos(GATE[1] * Math.PI / 180)), GATE[1] + (d * Math.cos(b)) / 110540]
 }
 
-export default function MapView({ pins = [], selected, onPick, route, center, zoom = 16.3, pitch = 58, bearing = -20 }) {
+export default function MapView({ pins = [], selected, onPick, route, center, zoom = 16.3, pitch = 58, bearing = -20, flat = false, interactive = true }) {
   const box = useRef(null), map = useRef(null), marks = useRef([])
   useEffect(() => {
-    const m = new maplibregl.Map({ container: box.current, style: 'https://tiles.openfreemap.org/styles/liberty', center: center || GATE, zoom, pitch, bearing, attributionControl: { compact: true }, maxPitch: 70 })
+    const m = new maplibregl.Map({ container: box.current, style: 'https://tiles.openfreemap.org/styles/liberty', center: center || GATE, zoom, pitch: flat ? 0 : pitch, bearing: flat ? 0 : bearing, interactive, attributionControl: { compact: true }, maxPitch: 70 })
     map.current = m
     m.on('load', () => {
       m.getStyle().layers.forEach(l => { if (l.type === 'symbol' && l.layout?.['text-field']) m.setLayoutProperty(l.id, 'text-field', ['coalesce', ['get', 'name:ko'], ['get', 'name']]) })
-      if (m.getLayer('building-3d')) m.setPaintProperty('building-3d', 'fill-extrusion-color', '#e4e2de')
-      if (route) {
-        m.addSource('route', { type: 'geojson', data: { type: 'Feature', geometry: { type: 'LineString', coordinates: route } } })
-        m.addLayer({ id: 'route', type: 'line', source: 'route', paint: { 'line-color': '#ff6a3d', 'line-width': 6 }, layout: { 'line-cap': 'round', 'line-join': 'round' } })
-      }
+      if (m.getLayer('building-3d')) { m.setPaintProperty('building-3d', 'fill-extrusion-color', '#e4e2de'); if (flat) m.setLayoutProperty('building-3d', 'visibility', 'none') }
     })
     return () => m.remove()
   }, [])
@@ -41,6 +37,21 @@ export default function MapView({ pins = [], selected, onPick, route, center, zo
       marks.current.push(new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat(pn.at).addTo(m))
     })
   }, [pins.map(p => p.id).join(), selected])
+  useEffect(() => {
+    const m = map.current; if (!m || !route) return
+    const draw = () => {
+      const data = { type: 'Feature', geometry: { type: 'LineString', coordinates: route } }
+      if (m.getSource('route')) m.getSource('route').setData(data)
+      else { m.addSource('route', { type: 'geojson', data }); m.addLayer({ id: 'route', type: 'line', source: 'route', paint: { 'line-color': '#ff6a3d', 'line-width': 6 }, layout: { 'line-cap': 'round', 'line-join': 'round' } }) }
+      const b = route.reduce((bb, c) => bb.extend(c), new maplibregl.LngLatBounds(route[0], route[0])); m.fitBounds(b, { padding: { top: 90, bottom: 470, left: 50, right: 50 }, duration: 600 })
+    }
+    m.loaded() ? draw() : m.once('load', draw)
+  }, [JSON.stringify(route)])
+  useEffect(() => {
+    const m = map.current; if (!m) return
+    const apply = () => { if (m.getLayer('building-3d')) m.setLayoutProperty('building-3d', 'visibility', flat ? 'none' : 'visible'); m.easeTo({ pitch: flat ? 0 : pitch, bearing: flat ? 0 : bearing, duration: 500 }) }
+    m.loaded() ? apply() : m.once('load', apply)
+  }, [flat])
   useEffect(() => { const p = pins.find(x => x.id === selected); if (p && map.current) map.current.easeTo({ center: [p.at[0], p.at[1] - 0.0006], duration: 600 }) }, [selected])
   return <div ref={box} className="gl-map" />
 }

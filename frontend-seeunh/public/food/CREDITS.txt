@@ -1,0 +1,10 @@
+s1.jpg: File:Kimchi jjigae - San Francisco, CA.jpg (CC0) https://commons.wikimedia.org/wiki/File:Kimchi_jjigae_-_San_Francisco,_CA.jpg
+s2.jpg: File:Rōsu Tonkatsu Teishoku 20211126.jpg (CC0) https://commons.wikimedia.org/wiki/File:Rōsu_Tonkatsu_Teishoku_20211126.jpg
+s3.jpg: File:Nigiri at Bluefin (3093882152).jpg (CC BY 2.0) https://commons.wikimedia.org/wiki/File:Nigiri_at_Bluefin_(3093882152).jpg
+s4.jpg: File:Kalguksu 20230430 001.jpg (CC BY-SA 4.0) https://commons.wikimedia.org/wiki/File:Kalguksu_20230430_001.jpg
+s5.jpg: File:Haejang-guk 2.jpg (CC BY 2.0) https://commons.wikimedia.org/wiki/File:Haejang-guk_2.jpg
+s6.jpg: File:Flickr jeffk 38941161--Taco salad.jpg (CC BY 2.0) https://commons.wikimedia.org/wiki/File:Flickr_jeffk_38941161--Taco_salad.jpg
+s8.jpg: File:Yeung Chow Fried Rice in Hong Kong Fast Food Shop.JPG (CC BY-SA 4.0) https://commons.wikimedia.org/wiki/File:Yeung_Chow_Fried_Rice_in_Hong_Kong_Fast_Food_Shop.JPG
+s10.jpg: File:Beef Steak on Sizzling Plate.jpg (CC BY-SA 4.0) https://commons.wikimedia.org/wiki/File:Beef_Steak_on_Sizzling_Plate.jpg
+s11.jpg: File:Dwaeji-galbi-gui.jpg (CC BY 2.0) https://commons.wikimedia.org/wiki/File:Dwaeji-galbi-gui.jpg
+s12.jpg: File:Jumbo kebab at Xinjiang Restaurant (20141121184744).JPG (CC BY-SA 4.0) https://commons.wikimedia.org/wiki/File:Jumbo_kebab_at_Xinjiang_Restaurant_(20141121184744).JPG

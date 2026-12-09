@@ -34,6 +34,8 @@ export default function App() {
   const [search, setSearch] = useState('')
   const [resTab, setResTab] = useState('pending')
   const [mapSel, setMapSel] = useState(8)
+  const [mapFlat, setMapFlat] = useState(false)
+  const sheetDrag = id => ({ onPointerDown: e => { if (e.target.closest('button:not(.handle-hit)')) return; e.currentTarget.dataset.y = e.clientY; e.currentTarget.setPointerCapture?.(e.pointerId) }, onPointerUp: e => { const y0 = +e.currentTarget.dataset.y; if (y0 && y0 - e.clientY > 40) go('detail', id); e.currentTarget.dataset.y = '' }, onTouchStart: e => { e.currentTarget.dataset.t = e.touches[0].clientY }, onTouchEnd: e => { const y0 = +e.currentTarget.dataset.t; if (y0 && y0 - e.changedTouches[0].clientY > 40) go('detail', id); e.currentTarget.dataset.t = '' } })
   const [mapFilter, setMapFilter] = useState('밥')
   const [fromB, setFromB] = useState('새빛관')
   const [toB, setToB] = useState('비마관')
@@ -50,12 +52,25 @@ export default function App() {
   useEffect(() => { const f = () => setApp(window.location.hash === '#owner' ? 'owner' : 'student'); window.addEventListener('hashchange', f); return () => window.removeEventListener('hashchange', f) }, [])
   const switchApp = next => { setApp(next); window.history.replaceState(null, '', next === 'owner' ? '#owner' : '#'); window.scrollTo(0, 0) }
   const place = live(byId(selectedId) || PLACES[0])
+  const [walk, setWalk] = useState(null)
+  useEffect(() => {
+    if (page !== 'guide') return
+    setWalk(null)
+    const to = posOf(place), turn = { left: '왼쪽으로', right: '오른쪽으로', 'slight left': '왼쪽 방향으로', 'slight right': '오른쪽 방향으로', 'sharp left': '왼쪽으로 크게', 'sharp right': '오른쪽으로 크게', straight: '직진', uturn: '돌아서' }
+    fetch(`https://routing.openstreetmap.de/routed-foot/route/v1/foot/${GATE[0]},${GATE[1]};${to[0]},${to[1]}?geometries=geojson&overview=full&steps=true`).then(r => r.json()).then(d => {
+      const r = d.routes?.[0]; if (!r) return
+      const steps = r.legs[0].steps.filter(x => x.maneuver.type !== 'arrive' && x.distance > 8).map((x, i) => [i === 0 ? `정문에서 ${x.name || '골목'} 방향으로 출발` : `${x.name ? x.name + '에서 ' : ''}${turn[x.maneuver.modifier] || '직진'}`, `${Math.round(x.distance)}m`])
+      setWalk({ coords: r.geometry.coordinates, dist: Math.round(r.distance), min: Math.max(1, Math.ceil(r.duration / 60)), steps: [...steps, [`${place.name} 도착`, '']] })
+    }).catch(() => {})
+  }, [page, place.id])
   const res = reservations.find(r => r.id === currentRes) || reservations[0]
   const trip = p => tripOf(p, fromB, toB)
   const feasible = SOLO_ORDER.map(byId).filter(p => trip(p) <= minutes)
   const groups = [9, 10, 11, 12].map(byId)
   const fitGroups = groups.filter(p => p.group)
-  const top3 = (feasible.length >= 3 ? feasible : SOLO_ORDER.map(byId)).filter(p => [1, 2, 3].includes(p.id)).concat(feasible).filter((p, i, a) => a.indexOf(p) === i).slice(0, 3)
+  const isOpen = p => ['영업 중', '곧 마감'].includes(p.status)
+  const openNear = SOLO_ORDER.map(byId).filter(isOpen)
+  const top3 = (openNear.length ? openNear.filter(p => trip(p) <= minutes).concat(openNear) : SOLO_ORDER.map(byId)).filter((p, i, a) => a.indexOf(p) === i).slice(0, 3)
   const showToast = t => { setToast(t); setTimeout(() => setToast(''), 1800) }
 
   const go = (next, id) => { if (id != null) setSelectedId(id); setHistory(h => [...h, page]); setPage(next); window.scrollTo(0, 0) }
@@ -71,8 +86,10 @@ export default function App() {
       return { role: 'bot', text: '네, 바로 예약 요청을 보낼 수 있어요. 가게가 5분 안에 답하고, 수락 전까지는 ‘요청’ 상태예요.', action: { label: '예약 요청하기', id: target.id } }
     }
     if (/단체|명|개총|회식/.test(text)) return { role: 'bot', text: `단체 이용이 확인된 곳이에요. 1인 ${budget === '상관없음' ? '2만 원' : budget}대로 예상돼요.`, card: 9 }
-    if (/국수|1시간|길안내/.test(text)) return { role: 'bot', text: '지금 문 열었고, 갔다 오기 부담 없는 곳이에요.', card: 8 }
-    return { role: 'bot', text: `도보 10분 안, 지금 영업 중인 ${top3.length}곳을 골랐어요.`, list: top3.map(p => p.id) }
+    if (/국수|칼국수/.test(text)) { const k = byId(4); return { role: 'bot', text: isOpen(k) ? `${k.name}은 지금 영업 중이에요 (오늘 ${k.hours}).` : `${k.name}은 지금 영업 시간이 아니에요 (오늘 ${k.hours}).`, card: 4 } }
+    return openNear.length
+      ? { role: 'bot', text: `지금 영업 중인 가까운 곳 ${top3.length}곳이에요.`, list: top3.map(p => p.id) }
+      : { role: 'bot', text: `지금은 근처에 문 연 곳이 없어요. 가까운 곳 영업시간이에요: ${top3.map(p => `${p.name} ${p.status}`).join(', ')}`, list: top3.map(p => p.id) }
   }
   const greeting = () => ({ role: 'bot', text: mode === 'solo' ? `공강 ${minutes}분 기준으로 찾아볼게요. 뭐 먹고 싶어요?` : `${people}명 단체 모임 기준으로 찾아볼게요. 어떤 자리가 필요하세요?` })
   const sendMessage = (text = message, fresh = false) => {
@@ -193,7 +210,7 @@ export default function App() {
           <StatusBar light />
           <button className="round-btn white hero-back" onClick={back} aria-label="뒤로 가기"><Icon n="back" s={20} sw={2.4} /></button>
           <div className="hero-actions"><button className="round-btn white" onClick={() => share(`${place.name} · 어디가게`)} aria-label="공유"><Icon n="share" s={18} /></button><Heart id={place.id} className="round-btn white" /></div>
-          <div className="hero-title"><span className="tag-or">{place.cat}</span><h1>{place.name}</h1><small><Icon n="pin" s={14} sw={2.4} />정문에서 도보 {place.walk}분 · 노원구 광운로 일대</small></div>
+          <div className="hero-title"><span className="tag-or">{place.cat}</span><h1>{place.name}</h1><small><Icon n="pin" s={14} sw={2.4} />정문에서 도보 {place.walk}분 · {place.addr?.replace('서울특별시 ', '')}</small></div>
           <em className="ai-note">메뉴 예시 사진 · Wikimedia Commons</em>
         </div>
         <div className="detail-body">
@@ -207,11 +224,15 @@ export default function App() {
           <div className="kicker">ABOUT</div><h3>이런 곳이에요</h3><p className="desc">{place.desc}</p>
           <div className="kicker">MENU</div><h3>대표 메뉴</h3>
           <div className="menu-list">{place.menu.map(([n, pr], i) => <div key={n}><em>{i + 1}</em><b>{n}</b><strong>{pr}</strong></div>)}</div>
-          <button className="share-line" onClick={() => share(`${place.name} · 어디가게`)}><Icon n="arrow" s={15} sw={2.2} />이 정보 단톡방에 공유하기</button>
+          <div className="kicker">LOCATION</div><h3>위치</h3>
+          <div className="d-map"><MapView key={place.id} pins={[{ id: place.id, at: posOf(place), label: place.name }]} center={[posOf(place)[0], posOf(place)[1] + 0.00025]} zoom={16.2} flat interactive={false} /></div>
+          <p className="d-addr">{place.addr}{place.phone ? ` · ${place.phone}` : ''}</p>
+          <div className="d-quick"><button onClick={() => go('guide', place.id)}><Icon n="walk" s={20} /><span>길안내</span></button><a href={`https://map.kakao.com/link/to/${encodeURIComponent(place.name)},${place.lat},${place.lng}`} target="_blank" rel="noreferrer"><Icon n="pin" s={20} /><span>카카오맵</span></a>{place.phone && <a href={`tel:${place.phone}`}><Icon n="phone" s={20} /><span>전화</span></a>}<button onClick={() => share(`${place.name} · ${place.addr}`)}><Icon n="share" s={20} /><span>공유</span></button></div>
+
           
         </div>
       </main>
-      <div className="fixed-actions"><button className="btn soft" onClick={() => { setChat(c => c.length ? c : [greeting()]); sendMessage(`${place.name} 어때?`); go('chat') }}>AI에게 물어보기</button><button className="btn primary" onClick={() => go('booking')}>예약 요청</button></div>
+      <div className="fixed-actions mz"><button className="sq" onClick={() => { setChat(c => c.length ? c : [greeting()]); sendMessage(`${place.name} 어때?`); go('chat') }} aria-label="AI에게 물어보기"><Icon n="spark" s={20} /></button><Heart id={place.id} className="sq" /><button className="btn primary" onClick={() => go('booking')}>{place.canRequest ? '예약 요청' : '전화로 예약'}</button></div>
       <TabBar />
     </> },
 
@@ -255,12 +276,13 @@ export default function App() {
     // ================= 06 지도 =================
     map: () => { const sel = live(byId(mapSel)); const pins = [8, 9, 7, 4, 5, 2, 6, 1].map(id => { const p = byId(id); return { id, at: posOf(p), label: p.name } }); return <>
       <main className="map-screen">
-        <MapView pins={pins} selected={mapSel} onPick={setMapSel} center={[127.0612, 37.6158]} zoom={15.9} />
+        <MapView pins={pins} selected={mapSel} onPick={setMapSel} center={[127.0612, 37.6158]} zoom={15.9} flat={mapFlat} />
+        <button className="map-dim" onClick={() => setMapFlat(f => !f)} aria-label="2D 3D 전환">{mapFlat ? '3D' : '2D'}</button>
         <StatusBar />
         <div className="map-search"><input placeholder="이 근처에서 찾기" onFocus={e => e.target.blur()} onClick={openChat} readOnly /><button onClick={openChat} aria-label="찾기"><Icon n="search" s={18} sw={2.4} /></button></div>
         <div className="map-filters">{['지금 영업 중', '밥', '카페', '술'].map(f => <button key={f} className={mapFilter === f ? 'on' : ''} onClick={() => setMapFilter(f)}>{f}</button>)}</div>
-        <div className="map-sheet">
-          <span className="handle" />
+        <div className="map-sheet" {...sheetDrag(sel.id)}>
+          <button className="handle-hit" onClick={() => go('detail', sel.id)} aria-label="가게 상세 열기"><span className="handle" /></button>
           <div className="ms-title"><h2>{sel.name}</h2></div>
           <p className="muted">{sel.short} · 도보 {sel.walk}분 · {sel.price}</p>
           <div className="ytags"><span>{sel.status}</span><span>왕복 {sel.walk * 2}분</span><span>{sel.group ? '단체 가능' : '혼밥 가능'}</span></div>
@@ -271,14 +293,14 @@ export default function App() {
     </> },
 
     // ================= 07~08 길안내 =================
-    guide: () => { const r = ROUTES[place.id] || { m: place.walk, dist: `${place.walk * 50}m`, arrive: addMin('12:52', place.walk), close: '21:00', back: `먹고 바로 나오면 ${addMin('12:00', trip(place))} 복귀 · 수업 ${Math.max(0, minutes - trip(place))}분 전`, steps: [['정문에서 나와 왼쪽으로', '40m'], ['광운로 따라 직진', `${place.walk * 50 - 100}m`], ['골목으로 들어가 오른쪽', '60m']] }; return <>
+    guide: () => { const now = `${new Date().getHours()}:${String(new Date().getMinutes()).padStart(2, '0')}`; const r = walk ? { m: walk.min, dist: `${walk.dist}m`, arrive: addMin(now, walk.min), close: place.hours.split('– ')[1] || '', back: `먹고 바로 나오면 ${addMin(now, walk.min * 2 + place.eat)} 복귀`, steps: walk.steps } : { m: place.walk, dist: '경로 계산 중', arrive: addMin(now, place.walk), close: place.hours.split('– ')[1] || '', back: '경로를 불러오는 중이에요', steps: [] }; return <>
       <main className="map-screen guide">
-        <MapView route={[GATE, [GATE[0], posOf(place)[1]], posOf(place)]} pins={[{ id: place.id, at: posOf(place), label: place.name }]} selected={place.id} center={[(GATE[0] + posOf(place)[0]) / 2, (GATE[1] + posOf(place)[1]) / 2 - 0.0012]} zoom={16.4} />
+        <MapView route={walk?.coords} pins={[{ id: place.id, at: posOf(place), label: place.name }]} selected={place.id} center={[(GATE[0] + posOf(place)[0]) / 2, (GATE[1] + posOf(place)[1]) / 2 - 0.0012]} zoom={16.4} />
         <StatusBar />
         <div className="guide-bar"><button className="round-btn" onClick={back} aria-label="뒤로 가기"><Icon n="back" s={20} sw={2.4} /></button><Icon n="walk" s={20} className="orange" /><b>{place.name}까지 걸어서 {r.m}분</b></div>
         <div className="map-sheet guide-sheet">
           <span className="handle" />
-          <div className="gs-top"><div><h1>{r.m}분</h1><p className="muted">{r.dist} · {r.arrive} 도착 예정</p></div><em className="pill confirmed"><i className="gdot" />영업 중 · {r.close}까지</em></div>
+          <div className="gs-top"><div><h1>{r.m}분</h1><p className="muted">{r.dist} · {r.arrive} 도착 예정</p></div><em className={'pill ' + (['영업 중', '곧 마감'].includes(place.status) ? 'confirmed' : 'rejected')}><i className="gdot" />{place.status}{r.close ? ` · ${r.close}까지` : ''}</em></div>
           <div className="return-box"><b>{r.back}</b></div>
           <ol className="steps">{r.steps.map(([s, d], i) => <li key={s} className={i === 0 ? 'now' : ''}><em>{i + 1}</em><b>{s}</b><small>{d}</small></li>)}</ol>
           <button className="btn primary" onClick={() => { showToast(`${place.name}에 도착했어요`); go('detail') }}>도착했어요</button>

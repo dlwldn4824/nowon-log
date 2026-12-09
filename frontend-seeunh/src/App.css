@@ -782,3 +782,40 @@ img { display: block; }
 .gl-pin.sel { background: var(--or); color: #fff; border-color: var(--or); z-index: 3; }
 .gl-pin.sel::after { border-color: var(--or); }
 .gl-pin.closed { color: var(--tx3); background: #f4f5f7; }
+.map-dim { position: absolute; right: 16px; top: 150px; z-index: 3; width: 44px; height: 44px; border-radius: 8px; background: #fff; border: 1px solid var(--bd); box-shadow: 0 1px 6px #0002; font-size: 13px; font-weight: 800; color: #2b2e33; }
+.handle-hit { display: block; width: 100%; padding: 4px 0 6px; background: none; border: 0; cursor: grab; }
+.map-sheet { touch-action: none; }
+.d-map { position: relative; height: 180px; border-radius: 8px; overflow: hidden; border: 1px solid var(--bd); margin-top: 4px; }
+.d-addr { font-size: 13px; color: var(--tx2); margin: 10px 0 12px; }
+.d-actions { display: flex; gap: 8px; margin-bottom: 18px; }
+.d-actions .btn { flex: 1; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+.d-actions .d-call { flex: 0 0 44px; padding: 0; }
+/* 상세: 아이콘 바로가기 줄, 하단 정사각 아이콘 + 넓은 버튼 (MOIMMZ) */
+.d-quick { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--bd); border-bottom: 1px solid var(--bd); margin: 12px 0 18px; }
+.d-quick > * { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 0; font-size: 12px; color: #3a3d42; text-decoration: none; background: none; border: 0; }
+.d-quick > * + * { border-left: 1px solid #f0f1f3; }
+.d-quick svg { color: var(--or); }
+.fixed-actions.mz { display: flex; gap: 8px; }
+.fixed-actions.mz .sq { flex: 0 0 48px; height: 48px; border-radius: 6px; border: 1px solid var(--bd2); background: #fff; color: #4a4e55; display: grid; place-items: center; position: static; box-shadow: none; }
+.fixed-actions.mz .btn { flex: 1; }
+/* 마이페이지: 카드 대신 섹션 띠, 구분선 리스트 (MOIMMZ) */
+.my { padding: 0 0 24px; gap: 0; background: var(--bg2); }
+.my .page-title { background: #fff; margin: 0; padding: 8px 20px 4px; }
+.my .profile { background: #fff; border: 0; border-radius: 0; padding: 14px 20px 18px; }
+.my .profile > span { width: 48px; height: 48px; font-size: 18px; }
+.my .stats { background: #fff; gap: 0; border-top: 1px solid #f0f1f3; margin-bottom: 8px; }
+.my .stats button { border: 0; border-radius: 0; background: none; padding: 16px 0; }
+.my .stats button + button { border-left: 1px solid #f0f1f3; }
+.my .stats b { font-size: 18px; color: #1c1e21; }
+.my .card { border: 0; border-radius: 0; margin: 0 0 8px; padding: 18px 20px; }
+.my .week-res { background: #fff; border: 1px solid var(--bd); border-radius: 8px; }
+.my .menu-rows { padding: 0 20px; }
+/* AI 추천 */
+.chat-body { background: #fff; }
+.bubble { border-radius: 2px 10px 10px 10px; background: var(--bg2); border: 0; }
+.suggest button { height: 30px; border-radius: 15px; }
+.ctx-chip { border-radius: 15px; }
+.composer { background: #fff; border-top: 1px solid #f0f1f3; padding-top: 10px; }
+.composer div { border-radius: 6px; border-color: var(--bd2); }
+.composer div button { border-radius: 6px; }
+.chat-card { border-radius: 8px; border-color: var(--bd); }
