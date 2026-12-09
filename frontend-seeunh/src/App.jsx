@@ -141,7 +141,7 @@ export default function App() {
     home: () => <>
       <div className="home-top h2">
         <StatusBar />
-        <div className="h2-bar"><button className="h2-loc" onClick={() => go('map')}><Icon n="pin" s={18} sw={2.4} className="orange" /><b>광운대 정문</b><Icon n="right" s={16} sw={2.4} /></button><span><button className="h2-ic" onClick={() => go('vote')} aria-label="투표방"><Icon n="thumb" s={22} /></button><button className="h2-ic" onClick={() => go('reservations')} aria-label="알림"><Icon n="bell" s={22} /><i /></button></span></div>
+        <div className="h2-bar"><span className="h2-brand"><img src="/logo.svg" alt="어디가게" /><button className="h2-loc" onClick={() => go('map')}>광운대 정문<Icon n="down" s={14} sw={2.4} /></button></span><span><button className="h2-ic" onClick={() => go('vote')} aria-label="투표방"><Icon n="thumb" s={22} /></button><button className="h2-ic" onClick={() => go('reservations')} aria-label="알림"><Icon n="bell" s={22} /><i /></button></span></div>
       </div>
       <main className="scroll h2-main">
         <button className="h2-search" onClick={() => go('search')}><span>무엇을 먹고 싶나요?</span><Icon n="search" s={22} sw={2.4} /></button>

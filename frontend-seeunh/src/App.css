@@ -1164,3 +1164,7 @@ img { display: block; }
 .dd-sheet { padding-bottom: 18px; }
 .dd-fabs { bottom: 300px; }
 .dd-cats { top: 114px; }
+.h2-brand { display: flex; align-items: center; gap: 10px; }
+.h2-brand img { height: 30px; width: auto; display: block; }
+.h2-brand .h2-loc { font-size: 13px; font-weight: 600; color: #6b7078; gap: 2px; padding: 4px 8px; background: #fff; border-radius: 12px; }
+.h2-brand .h2-loc svg { color: #9a9a9a; }
