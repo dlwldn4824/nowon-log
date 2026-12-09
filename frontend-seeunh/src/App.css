@@ -733,16 +733,32 @@ img { display: block; }
 .round-btn:not(.white) { background: transparent !important; }
 
 
-/* ── 버튼: 배민 스타일 (단색 · 6px 모서리 · 회색 테두리 보조 · 테두리로 선택 표시) ── */
-.btn { height: 52px; border-radius: 6px; font-size: 16px; font-weight: 700; letter-spacing: -.3px; }
-.btn.sm { height: 40px; border-radius: 6px; font-size: 14px; }
-.btn.primary { background: var(--or); color: #fff; }
-.btn.primary:active { filter: brightness(.94); }
-.btn.outline, .btn.soft, .vote-chip { background: #fff; border: 1px solid #dee2e6; color: #212529; border-radius: 6px; }
-.vote-chip { padding: 7px 12px; }
-.opts button, .toggle-chips button, .o-chips button, .chips button, .suggest button, .map-filters button, .building-grid button, .o-stores button, .o-pill-seg button, .o-seg button { border-radius: 6px; border: 1px solid #dee2e6; background: #fff; color: #495057; box-shadow: none; }
-.opts button.on, .toggle-chips button.on, .o-chips button.on, .chips button.on, .map-filters button.on, .building-grid button.on, .o-stores button.on, .o-pill-seg button.on, .o-seg button.on { background: #fff; border: 1.5px solid var(--or); color: var(--or); font-weight: 700; }
-.o-chips button.on i { background: var(--or); }
-.o-pill-seg, .seg, .tabs-seg { border-radius: 8px; }
-.o-biz button { background: var(--or); border-radius: 6px; }
-.hash i { background: #f1f3f5 !important; border: 0; color: #495057; border-radius: 4px; }
+
+/* ── BROD 스타일: 왼쪽 정렬 헤더, 회색 면 칩, 선택은 꽉 찬 색, 12px 버튼, 구분선 리스트 ── */
+:root { --f1: #f3f4f6; --f2: #f7f8f9; --tx2: #6b7280; --tx3: #9ca3af; --bd: #e5e7eb; }
+.top-header { justify-content: flex-start; padding-left: 52px; height: 56px; }
+.top-header strong { font-size: 19px; font-weight: 700; }
+.top-header .round-btn { left: 8px; width: 40px; height: 40px; }
+.btn { height: 52px; border-radius: 12px; font-size: 16px; font-weight: 700; }
+.btn.sm { height: 40px; border-radius: 10px; font-size: 14px; }
+.btn.primary { background: var(--or); color: #fff; border: 0; }
+.btn.outline, .btn.soft, .vote-chip { background: #fff; border: 1px solid var(--bd); color: #111827; border-radius: 12px; }
+.vote-chip { padding: 7px 12px; border-radius: 10px; }
+.opts button, .toggle-chips button, .o-chips button, .chips button, .suggest button, .map-filters button, .building-grid button, .o-stores button, .o-pill-seg button, .o-seg button { border: 1px solid transparent; background: var(--f1); color: #111827; border-radius: 10px; box-shadow: none; font-weight: 500; }
+.opts button.on, .toggle-chips button.on, .o-chips button.on, .chips button.on, .map-filters button.on, .building-grid button.on, .o-stores button.on, .o-pill-seg button.on, .o-seg button.on { background: var(--or); border-color: var(--or); color: #fff; font-weight: 700; }
+.opts button:disabled, .o-chips button:disabled { background: #fff; border-color: var(--bd); color: var(--tx3); }
+.o-chips button.on i { background: #fff; }
+.o-pill-seg, .o-seg { background: var(--f1); border: 0; border-radius: 12px; }
+.summary { background: var(--f2); border-radius: 12px; }
+.summary span { color: var(--tx2); }
+.notice, .o-timer, .o-quote { background: #fff; border: 1px solid var(--bd); border-radius: 12px; }
+.card { border-color: var(--bd); border-radius: 14px; }
+.week .today, .o-week .on { background: #111827 !important; border-color: #111827 !important; color: #fff !important; }
+.hash i { background: var(--f1) !important; border: 0; color: var(--tx2); border-radius: 6px; }
+.o-biz button { background: #111827; border-radius: 12px; }
+.ms-title h2, .result h1 { letter-spacing: -.5px; }
+.o-slots button { background: var(--f1); border: 1px solid transparent; color: #111827; border-radius: 10px; font-weight: 500; }
+.o-slots button.on { background: var(--or); border-color: var(--or); color: #fff; font-weight: 700; }
+.o-slots button:disabled, .o-slots button.off { background: #fff; border-color: var(--bd); color: var(--tx3); }
+.o-chips button { background: var(--f1) !important; border-color: transparent !important; }
+.o-chips button.on { background: var(--or) !important; color: #fff !important; }
