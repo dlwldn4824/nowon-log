@@ -1,19 +1,20 @@
 // 사장님 앱 — 피그마 「어디가게 앱」 O-00 ~ O-08 화면. 모든 값은 시연용 샘플입니다.
 import { useEffect, useState } from 'react'
 import Icon from './Icon.jsx'
+import { byId } from './data.js'
 import { StatusBar } from './ui.jsx'
 
 const img = name => `${import.meta.env.BASE_URL}food/${name}.jpg`
 const TABS = [{ id: 'home', icon: 'home', label: '홈' }, { id: 'manage', icon: 'cal', label: '예약' }, { id: 'status', icon: 'toggle', label: '상태' }, { id: 'my', icon: 'user', label: '마이' }]
 const TAB_OF = { home: 'home', request: 'home', accepted: 'home', alerts: 'home', manage: 'manage', status: 'status', my: 'my', reviews: 'my', settings: 'my' }
-const STORES = [{ name: '영축산 정육식당', sub: '정육식당 · 노원구 광운로 일대' }, { name: '영축산 숯불구이', sub: '고기구이 · 노원구 월계동' }]
+const STORES = [{ name: byId(9).name, sub: `${byId(9).cat} · ${byId(9).addr}` }]
 const MENU = [['돼지갈비 800g', '37,000원', 'jeongyuk'], ['뒷고기 600g', '26,000원', 'golmok'], ['된장찌개', '7,000원', 'sundae']]
 const fmt = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 
 export default function Owner({ onLiveChange, onExit }) {
   const [page, setPage] = useState('connect')
   const [history, setHistory] = useState([])
-  const [query, setQuery] = useState('영축산')
+  const [query, setQuery] = useState(byId(9).name.split(' ')[0])
   const [store, setStore] = useState(0)
   const [biz, setBiz] = useState('123-45-*****')
   const [verified, setVerified] = useState(true)
@@ -42,7 +43,7 @@ export default function Owner({ onLiveChange, onExit }) {
   const [toast, setToast] = useState('')
 
   useEffect(() => { if (req !== 'pending') return; const t = setInterval(() => setLeft(s => Math.max(0, s - 1)), 1000); return () => clearInterval(t) }, [req])
-  // 바꾼 상태를 학생 화면(영축산 정육식당)에 바로 반영
+  // 바꾼 상태를 학생 화면(id 9 가게)에 바로 반영
   useEffect(() => { onLiveChange?.({ status: paused || !accepting ? '예약 일시 중지' : closeEarly ? `오늘 ${closeEarly} 마감` : mode, hours: closeEarly ? `오늘만 ${closeEarly} 마감 · 원래 매일 12:00 – 24:00` : undefined }) }, [mode, closeEarly, paused, accepting, onLiveChange])
 
   const showToast = t => { setToast(t); setTimeout(() => setToast(''), 1800) }
@@ -53,7 +54,7 @@ export default function Owner({ onLiveChange, onExit }) {
   const reqLabel = { pending: ['요청 중', 'pending'], accepted: ['확정', 'confirmed'], confirmed: ['확정', 'confirmed'], suggested: ['시간 제안', 'wait'], rejected: ['거절', 'rejected'] }[req]
   const today = [['12:30', '4명 · 혼밥 바 2 + 테이블', '확정', 'confirmed'], ['13:30', '2명 · 김치찌개 2 선주문', '출발 대기', 'wait'], [req === 'suggested' ? slot : '19:00', '25명 · 단체석', ...reqLabel]].filter(r => r[2] !== '거절')
 
-  const Header = ({ title, right = '샘플 데이터' }) => <header className="top-header"><button className="round-btn" onClick={back} aria-label="뒤로 가기"><Icon n="back" s={20} sw={2.4} /></button><strong>{title}</strong>{right && <small>{right}</small>}</header>
+  const Header = ({ title, right = '' }) => <header className="top-header"><button className="round-btn" onClick={back} aria-label="뒤로 가기"><Icon n="back" s={20} sw={2.4} /></button><strong>{title}</strong>{right && <small>{right}</small>}</header>
   const TabBar = () => <nav className="tabbar">{TABS.map(t => <button key={t.id} className={TAB_OF[page] === t.id ? 'on' : ''} onClick={() => tab(t.id)}><Icon n={t.icon} s={22} sw={1.8} /><span>{t.label}</span></button>)}</nav>
   const Switch = ({ on, set, label }) => <button className={'switch' + (on ? ' on' : '')} onClick={() => set(!on)} aria-label={label}><i /></button>
   const Seg = ({ items, value, set, dark = true }) => <div className={'o-seg' + (dark ? '' : ' light')}>{items.map(x => <button key={x} className={value === x ? 'on' : ''} onClick={() => set(x)}>{x}</button>)}</div>
@@ -183,7 +184,7 @@ export default function Owner({ onLiveChange, onExit }) {
       <main className="scroll gray o-my">
         <div className="o-store"><img src={img('jeongyuk')} alt="" /><div><h1>{STORES[store].name}</h1><small>정육식당 · 광운대역 도보 4분</small><span className="o-ok sm">사업자 확인 완료</span></div></div>
         <div className="o-label">기본 정보</div>
-        <div className="card o-info"><div><Icon n="pin" s={18} className="muted" /><span>노원구 광운로 일대 (샘플)</span><button onClick={() => showToast('가게 정보는 HeyYumi 데이터로 자동 갱신돼요')}>수정 ›</button></div><div><Icon n="phone" s={17} className="muted" /><span>02-000-0000</span></div></div>
+        <div className="card o-info"><div><Icon n="pin" s={18} className="muted" /><span>노원구 광운로 일대</span><button onClick={() => showToast('가게 정보는 HeyYumi 데이터로 자동 갱신돼요')}>수정 ›</button></div><div><Icon n="phone" s={17} className="muted" /><span>02-000-0000</span></div></div>
         <div className="o-label">영업시간 · 휴무일</div>
         <div className="card o-hours"><b>{closeEarly ? `오늘만 12:00 – ${closeEarly}` : '매일 12:00 – 24:00'}</b><small>라스트오더 {lastOrder ? '19:30 (오늘만)' : '23:00'} · 휴무일 없음</small></div>
         <div className="o-label">메뉴판</div>

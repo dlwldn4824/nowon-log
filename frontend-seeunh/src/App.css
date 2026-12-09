@@ -734,31 +734,51 @@ img { display: block; }
 
 
 
-/* ── BROD 스타일: 왼쪽 정렬 헤더, 회색 면 칩, 선택은 꽉 찬 색, 12px 버튼, 구분선 리스트 ── */
-:root { --f1: #f3f4f6; --f2: #f7f8f9; --tx2: #6b7280; --tx3: #9ca3af; --bd: #e5e7eb; }
-.top-header { justify-content: flex-start; padding-left: 52px; height: 56px; }
-.top-header strong { font-size: 19px; font-weight: 700; }
+
+/* ── MOIMMZ 레이아웃: 회색 바탕 + 흰 카드, 8px 모서리, 얇은 테두리, 섹션 사이 굵은 회색 띠, 얇은 외곽선 버튼 ── */
+:root { --bg2: #f4f5f7; --bd: #e4e6eb; --bd2: #babec8; --tx2: #6b7079; --tx3: #9a9fa8; }
+.top-header { justify-content: center; padding: 0; height: 52px; border-bottom: 1px solid #f0f1f3; }
+.top-header strong { font-size: 16px; font-weight: 700; }
 .top-header .round-btn { left: 8px; width: 40px; height: 40px; }
-.btn { height: 52px; border-radius: 12px; font-size: 16px; font-weight: 700; }
-.btn.sm { height: 40px; border-radius: 10px; font-size: 14px; }
+/* 버튼: 48 / 40 / 32, 6px, 외곽선형 보조 */
+.btn { height: 48px; border-radius: 6px; font-size: 15px; font-weight: 700; letter-spacing: -.2px; box-shadow: none; }
+.btn.sm { height: 40px; border-radius: 6px; font-size: 14px; }
 .btn.primary { background: var(--or); color: #fff; border: 0; }
-.btn.outline, .btn.soft, .vote-chip { background: #fff; border: 1px solid var(--bd); color: #111827; border-radius: 12px; }
-.vote-chip { padding: 7px 12px; border-radius: 10px; }
-.opts button, .toggle-chips button, .o-chips button, .chips button, .suggest button, .map-filters button, .building-grid button, .o-stores button, .o-pill-seg button, .o-seg button { border: 1px solid transparent; background: var(--f1); color: #111827; border-radius: 10px; box-shadow: none; font-weight: 500; }
-.opts button.on, .toggle-chips button.on, .o-chips button.on, .chips button.on, .map-filters button.on, .building-grid button.on, .o-stores button.on, .o-pill-seg button.on, .o-seg button.on { background: var(--or); border-color: var(--or); color: #fff; font-weight: 700; }
-.opts button:disabled, .o-chips button:disabled { background: #fff; border-color: var(--bd); color: var(--tx3); }
-.o-chips button.on i { background: #fff; }
-.o-pill-seg, .o-seg { background: var(--f1); border: 0; border-radius: 12px; }
-.summary { background: var(--f2); border-radius: 12px; }
-.summary span { color: var(--tx2); }
-.notice, .o-timer, .o-quote { background: #fff; border: 1px solid var(--bd); border-radius: 12px; }
-.card { border-color: var(--bd); border-radius: 14px; }
-.week .today, .o-week .on { background: #111827 !important; border-color: #111827 !important; color: #fff !important; }
-.hash i { background: var(--f1) !important; border: 0; color: var(--tx2); border-radius: 6px; }
-.o-biz button { background: #111827; border-radius: 12px; }
-.ms-title h2, .result h1 { letter-spacing: -.5px; }
-.o-slots button { background: var(--f1); border: 1px solid transparent; color: #111827; border-radius: 10px; font-weight: 500; }
-.o-slots button.on { background: var(--or); border-color: var(--or); color: #fff; font-weight: 700; }
-.o-slots button:disabled, .o-slots button.off { background: #fff; border-color: var(--bd); color: var(--tx3); }
-.o-chips button { background: var(--f1) !important; border-color: transparent !important; }
-.o-chips button.on { background: var(--or) !important; color: #fff !important; }
+.btn.outline, .btn.soft { background: #fff; border: 1px solid var(--or); color: var(--or); border-radius: 6px; }
+.two { gap: 8px; }
+.two .btn.outline { border-color: var(--bd2); color: #2b2e33; }
+/* 탭/칩: 작은 알약형, 회색 테두리, 선택은 연한 면 + 색 글씨 */
+.opts button, .toggle-chips button, .o-chips button, .chips button, .suggest button, .map-filters button, .building-grid button, .o-stores button, .o-slots button { border: 1px solid var(--bd2); background: #fff; color: #4a4e55; border-radius: 6px; box-shadow: none; font-weight: 500; }
+.map-filters button, .suggest button, .chips button, .o-chips button { height: 30px; padding: 0 12px; border-radius: 15px; font-size: 12px; display: inline-flex; align-items: center; }
+.opts button.on, .toggle-chips button.on, .o-chips button.on, .chips button.on, .map-filters button.on, .building-grid button.on, .o-stores button.on, .o-slots button.on { background: #fff1ec !important; border-color: var(--or) !important; color: var(--or) !important; font-weight: 700; }
+.opts button:disabled, .o-slots button:disabled { background: #f4f5f7; border-color: #f4f5f7; color: var(--tx3); }
+.o-chips button.on i { background: var(--or); }
+.o-pill-seg, .o-seg, .seg, .u-tabs { border-radius: 8px; }
+.vote-chip { background: #fff; border: 1px solid var(--bd2); color: #2b2e33; border-radius: 15px; height: 30px; padding: 0 12px; font-size: 12px; }
+/* 카드: 흰 면, 얇은 테두리, 8px */
+.card, .list-card, .pick-card, .notice, .o-timer, .o-quote, .profile { border: 1px solid var(--bd); border-radius: 8px; box-shadow: none; background: #fff; }
+.summary { background: var(--bg2); border-radius: 8px; }
+.gray { background: var(--bg2); }
+.sec { border-top: 8px solid var(--bg2); padding-top: 22px; }
+.sec-head h2 { font-size: 18px; }
+.sec-head button { font-size: 12px; color: var(--tx2); font-weight: 500; }
+.hash i { background: none !important; border: 0; color: var(--tx3); padding: 0; margin-right: 6px; font-size: 12px; }
+.pick-photo { border-radius: 8px 8px 0 0; }
+.searchbox, .map-search { border-radius: 6px; }
+.map-search { box-shadow: 0 1px 6px #0002; padding: 4px 4px 4px 14px; }
+.map-search button { border-radius: 6px; width: 36px; height: 36px; }
+.map-filters button { box-shadow: 0 1px 4px #0001; }
+.week .today, .o-week .on { background: var(--or) !important; border-color: var(--or) !important; color: #fff !important; }
+/* 바텀시트 손잡이 가운데 */
+.handle, .sheet-handle { display: block; margin: 0 auto 14px !important; width: 36px; height: 4px; border-radius: 2px; background: #dcdfe4; }
+.map-sheet { border-radius: 16px 16px 0 0; }
+/* 실제 지도 */
+.gl-map { position: absolute; inset: 0; z-index: 0; }
+.gl-map .maplibregl-ctrl-attrib { font-size: 9px; }
+.map-screen .map-sheet ~ * {}
+.gl-gate { background: #1c1e21; color: #fff; font-size: 11px; font-weight: 700; padding: 5px 9px; border-radius: 6px; white-space: nowrap; }
+.gl-pin { background: #fff; color: #1c1e21; font: 700 12px/1 inherit; font-family: inherit; padding: 7px 10px; border-radius: 6px; border: 1px solid var(--bd); box-shadow: 0 2px 6px #0002; white-space: nowrap; cursor: pointer; position: relative; }
+.gl-pin::after { content: ""; position: absolute; left: 50%; bottom: -5px; width: 8px; height: 8px; background: inherit; border-right: 1px solid var(--bd); border-bottom: 1px solid var(--bd); transform: translateX(-50%) rotate(45deg); }
+.gl-pin.sel { background: var(--or); color: #fff; border-color: var(--or); z-index: 3; }
+.gl-pin.sel::after { border-color: var(--or); }
+.gl-pin.closed { color: var(--tx3); background: #f4f5f7; }
