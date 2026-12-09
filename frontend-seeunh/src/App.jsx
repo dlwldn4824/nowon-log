@@ -148,7 +148,7 @@ export default function App() {
     home: () => <>
       <div className="home-top h2">
         <StatusBar />
-        <div className="h2-bar"><span className="h2-brand"><img src="/logo.svg" alt="어디가게" /><button className="h2-loc" onClick={() => go('map')}>광운대 정문<Icon n="down" s={14} sw={2.4} /></button></span><span><button className="h2-ic" onClick={() => go('vote')} aria-label="투표방"><Icon n="thumb" s={22} /></button><button className="h2-ic" onClick={() => go('reservations')} aria-label="알림"><Icon n="bell" s={22} /><i /></button></span></div>
+        <div className="h2-bar"><span className="h2-brand"><img src="/logo.png" alt="어디가게" /><button className="h2-loc" onClick={() => go('map')}>광운대 정문<Icon n="down" s={14} sw={2.4} /></button></span><span><button className="h2-ic" onClick={() => go('vote')} aria-label="투표방"><Icon n="thumb" s={22} /></button><button className="h2-ic" onClick={() => go('reservations')} aria-label="알림"><Icon n="bell" s={22} /><i /></button></span></div>
       </div>
       <main className="scroll h2-main">
         <button className="h2-search" onClick={() => go('search')}><span>무엇을 먹고 싶나요?</span><Icon n="search" s={22} sw={2.4} /></button>
@@ -159,8 +159,7 @@ export default function App() {
           <div className="opts">{(mode === 'solo' ? [30, 45, 60, 120] : ['1만 원', '2만 원', '3만 원', '상관없음']).map(v => <button key={v} className={(mode === 'solo' ? minutes === v : budget === v) ? 'on' : ''} onClick={() => mode === 'solo' ? setMinutes(v) : setBudget(v)}>{mode === 'solo' ? `${v}분` : v}</button>)}</div>
           <button className="h2-cta" onClick={() => { setChat([]); sendMessage(mode === 'solo' ? '혼자 빨리 먹을 수 있는 곳 추천해줘' : `${people}명 개총할 곳 찾아줘`, true); go('chat') }}>{mode === 'solo' ? `다녀올 곳 ${feasible.length}곳 보기` : `단체 가능 ${fitGroups.length}곳 보기`}<span>▶</span></button>
           <Ghost n="02_cutlery" className="g-hero" />
-          <Sticker n="03_serving_cloche" className="s-hero" />
-          <img className="h2-dish" src={(mode === 'solo' ? byId(4) : byId(9)).img} alt="" />
+          <img className="h2-dish" src={`${import.meta.env.BASE_URL}food/${mode === 'solo' ? 's2' : 's1'}.jpg`} alt="" />
         </section>
         {(() => { const r = reservations.find(x => ['pending', 'confirmed'].includes(x.state)); if (!r) return null; const p = byId(r.placeId); return <button className="h2-row" onClick={() => { setCurrentRes(r.id); go('bookingStatus') }}><Icon n="cal" s={20} className="orange" /><span>{p.name} · {r.short} {r.clock}</span><b>{r.state === 'confirmed' ? '확정' : '대기'}</b><Icon n="down" s={18} className="muted" /></button> })()}
         {false ? <section className="sec"><div className="sec-head"><h2>‘{search}’ 검색 결과</h2></div><div className="stack">{PLACES.filter(p => (p.name + p.cat + p.tags.join()).includes(search)).map(p => <ListCard key={p.id} p={p} />)}</div></section> : <>
