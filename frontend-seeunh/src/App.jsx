@@ -292,7 +292,7 @@ export default function App() {
         <MapView key={recenter} pins={pins} selected={mapSel} onPick={setMapSel} center={[127.0612, 37.6158]} zoom={15.9} flat={mapFlat} />
         <StatusBar />
         <button className="dd-search" onClick={() => go('search')}><span>맛집을 검색하세요</span><Icon n="search" s={22} sw={2.2} /></button>
-        <div className="dd-cats">{[['지금 영업 중', '🕒'], ['밥', '🍚'], ['카페', '☕'], ['술', '🍺']].map(([f, e]) => <button key={f} className={mapFilter === f ? 'on' : ''} onClick={() => setMapFilter(mapFilter === f ? '' : f)}><i>{e}</i>{f}</button>)}</div>
+        <div className="dd-cats">{['지금 영업 중', '밥', '카페', '술'].map(f => <button key={f} className={mapFilter === f ? 'on' : ''} onClick={() => setMapFilter(mapFilter === f ? '' : f)}>{f === '지금 영업 중' && <Icon n="clock" s={15} sw={2.2} />}{f}</button>)}</div>
         <div className="dd-fabs"><button onClick={() => setRecenter(k => k + 1)} aria-label="정문으로 이동"><Icon n="locate" s={22} sw={2} /></button><button onClick={() => setMapFlat(f => !f)} aria-label="2D 3D 전환"><b>{mapFlat ? '3D' : '2D'}</b></button></div>
         <div className="dd-sheet" {...sheetDrag(sel.id)}>
           <button className="handle-hit" onClick={() => go('detail', sel.id)} aria-label="가게 상세 열기"><span className="handle" /></button>
